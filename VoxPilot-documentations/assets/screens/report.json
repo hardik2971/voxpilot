@@ -1,0 +1,452 @@
+{
+  "base": "http://localhost:5173",
+  "mobile": false,
+  "total": 74,
+  "failed": 0,
+  "results": [
+    {
+      "name": "public-landing",
+      "url": "/",
+      "ms": 3679,
+      "issues": []
+    },
+    {
+      "name": "public-pricing",
+      "url": "/pricing",
+      "ms": 2048,
+      "issues": []
+    },
+    {
+      "name": "public-login",
+      "url": "/login",
+      "ms": 2075,
+      "issues": []
+    },
+    {
+      "name": "public-register",
+      "url": "/register",
+      "ms": 1753,
+      "issues": []
+    },
+    {
+      "name": "public-terms",
+      "url": "/terms",
+      "ms": 1724,
+      "issues": []
+    },
+    {
+      "name": "public-contact",
+      "url": "/contact",
+      "ms": 1699,
+      "issues": []
+    },
+    {
+      "name": "public-404",
+      "url": "/does-not-exist",
+      "ms": 1684,
+      "issues": []
+    },
+    {
+      "name": "app-dashboard",
+      "url": "/app",
+      "ms": 3478,
+      "issues": []
+    },
+    {
+      "name": "app-agents",
+      "url": "/app/agents",
+      "ms": 2062,
+      "issues": []
+    },
+    {
+      "name": "app-agent-editor",
+      "url": "/app/agents/1ea5bd38-aa29-4cab-b85b-9fb25ac4e2bc",
+      "ms": 2179,
+      "issues": []
+    },
+    {
+      "name": "app-agent-voice",
+      "url": "/app/agents/1ea5bd38-aa29-4cab-b85b-9fb25ac4e2bc",
+      "ms": 2910,
+      "issues": []
+    },
+    {
+      "name": "app-voices",
+      "url": "/app/voices",
+      "ms": 1899,
+      "issues": []
+    },
+    {
+      "name": "app-knowledge",
+      "url": "/app/knowledge",
+      "ms": 2033,
+      "issues": []
+    },
+    {
+      "name": "app-contacts",
+      "url": "/app/contacts",
+      "ms": 1890,
+      "issues": []
+    },
+    {
+      "name": "app-contact-detail",
+      "url": "/app/contacts/9f3587af-5967-41b8-9142-cbdc86daba4f",
+      "ms": 2157,
+      "issues": []
+    },
+    {
+      "name": "app-contact-import",
+      "url": "/app/contacts/import",
+      "ms": 2071,
+      "issues": []
+    },
+    {
+      "name": "app-campaigns",
+      "url": "/app/campaigns",
+      "ms": 2144,
+      "issues": []
+    },
+    {
+      "name": "app-campaign-new",
+      "url": "/app/campaigns/new",
+      "ms": 2152,
+      "issues": []
+    },
+    {
+      "name": "app-campaign-live",
+      "url": "/app/campaigns/5d2024c4-926b-4a79-81bf-43430b00f1bd",
+      "ms": 4741,
+      "issues": []
+    },
+    {
+      "name": "app-campaign-analytics",
+      "url": "/app/campaigns/5d2024c4-926b-4a79-81bf-43430b00f1bd",
+      "ms": 2930,
+      "issues": []
+    },
+    {
+      "name": "app-calls",
+      "url": "/app/calls",
+      "ms": 2154,
+      "issues": []
+    },
+    {
+      "name": "app-call-detail",
+      "url": "/app/calls/d29edde1-e5ee-4d33-abc8-e7c02be6cd99",
+      "ms": 2212,
+      "issues": []
+    },
+    {
+      "name": "app-leads",
+      "url": "/app/leads",
+      "ms": 2073,
+      "issues": []
+    },
+    {
+      "name": "app-appointments",
+      "url": "/app/leads?tab=appointments",
+      "ms": 2178,
+      "issues": []
+    },
+    {
+      "name": "app-analytics",
+      "url": "/app/analytics",
+      "ms": 2964,
+      "issues": []
+    },
+    {
+      "name": "app-numbers",
+      "url": "/app/numbers",
+      "ms": 2074,
+      "issues": []
+    },
+    {
+      "name": "app-integrations",
+      "url": "/app/integrations",
+      "ms": 2116,
+      "issues": []
+    },
+    {
+      "name": "app-webhooks",
+      "url": "/app/integrations?tab=webhooks",
+      "ms": 2135,
+      "issues": []
+    },
+    {
+      "name": "app-workflows",
+      "url": "/app/integrations?tab=workflows",
+      "ms": 2199,
+      "issues": []
+    },
+    {
+      "name": "app-api-docs",
+      "url": "/app/integrations?tab=api-docs",
+      "ms": 2169,
+      "issues": []
+    },
+    {
+      "name": "app-billing",
+      "url": "/app/billing",
+      "ms": 2349,
+      "issues": []
+    },
+    {
+      "name": "app-team",
+      "url": "/app/team",
+      "ms": 2133,
+      "issues": []
+    },
+    {
+      "name": "app-settings",
+      "url": "/app/settings",
+      "ms": 2061,
+      "issues": []
+    },
+    {
+      "name": "app-compliance",
+      "url": "/app/settings?tab=compliance",
+      "ms": 2070,
+      "issues": []
+    },
+    {
+      "name": "app-flow-builder",
+      "url": "/app/agents/6a37b4c6-cbfb-43ea-ad3c-dec8590f6b4c",
+      "ms": 3940,
+      "issues": []
+    },
+    {
+      "name": "app-flow-executions",
+      "url": "/app/agents/6a37b4c6-cbfb-43ea-ad3c-dec8590f6b4c",
+      "ms": 2881,
+      "issues": []
+    },
+    {
+      "name": "app-incoming-agent",
+      "url": "/app/agents/6a153ac1-e034-46e6-bc8b-56a7269de74c",
+      "ms": 1921,
+      "issues": []
+    },
+    {
+      "name": "app-flows",
+      "url": "/app/flows",
+      "ms": 2339,
+      "issues": []
+    },
+    {
+      "name": "app-flows-templates",
+      "url": "/app/flows?tab=templates",
+      "ms": 1819,
+      "issues": []
+    },
+    {
+      "name": "app-flows-executions",
+      "url": "/app/flows?tab=executions",
+      "ms": 2421,
+      "issues": []
+    },
+    {
+      "name": "app-flow-editor",
+      "url": "/app/flows/6a37b4c6-cbfb-43ea-ad3c-dec8590f6b4c",
+      "ms": 3094,
+      "issues": []
+    },
+    {
+      "name": "app-forms",
+      "url": "/app/forms",
+      "ms": 2031,
+      "issues": []
+    },
+    {
+      "name": "app-widgets",
+      "url": "/app/widgets",
+      "ms": 2107,
+      "issues": []
+    },
+    {
+      "name": "app-widget-call",
+      "url": "/app/calls/ffcf3989-b6d8-4f92-adb2-0c8c66d306b5",
+      "ms": 2193,
+      "issues": []
+    },
+    {
+      "name": "app-messaging",
+      "url": "/app/messaging",
+      "ms": 2175,
+      "issues": []
+    },
+    {
+      "name": "app-verification",
+      "url": "/app/verification",
+      "ms": 2052,
+      "issues": []
+    },
+    {
+      "name": "app-google",
+      "url": "/app/integrations?tab=google",
+      "ms": 2155,
+      "issues": []
+    },
+    {
+      "name": "app-agent-call-settings",
+      "url": "/app/agents/1ea5bd38-aa29-4cab-b85b-9fb25ac4e2bc",
+      "ms": 3008,
+      "issues": []
+    },
+    {
+      "name": "app-settings-storage",
+      "url": "/app/settings?tab=storage",
+      "ms": 2029,
+      "issues": []
+    },
+    {
+      "name": "app-settings-roles",
+      "url": "/app/settings?tab=roles",
+      "ms": 1805,
+      "issues": []
+    },
+    {
+      "name": "admin-overview",
+      "url": "/admin",
+      "ms": 2834,
+      "issues": []
+    },
+    {
+      "name": "admin-tenants",
+      "url": "/admin/tenants",
+      "ms": 2019,
+      "issues": []
+    },
+    {
+      "name": "admin-tenant-detail",
+      "url": "/admin/tenants/68e2a962-cb32-464a-8497-f7f28426ab77",
+      "ms": 2035,
+      "issues": []
+    },
+    {
+      "name": "admin-users",
+      "url": "/admin/users",
+      "ms": 2022,
+      "issues": []
+    },
+    {
+      "name": "admin-plans",
+      "url": "/admin/plans",
+      "ms": 2046,
+      "issues": []
+    },
+    {
+      "name": "admin-packages",
+      "url": "/admin/packages",
+      "ms": 2025,
+      "issues": []
+    },
+    {
+      "name": "admin-providers",
+      "url": "/admin/providers",
+      "ms": 2006,
+      "issues": []
+    },
+    {
+      "name": "admin-numbers",
+      "url": "/admin/numbers",
+      "ms": 1983,
+      "issues": []
+    },
+    {
+      "name": "admin-queue",
+      "url": "/admin/queue",
+      "ms": 2067,
+      "issues": []
+    },
+    {
+      "name": "admin-webhooks",
+      "url": "/admin/webhooks",
+      "ms": 1767,
+      "issues": []
+    },
+    {
+      "name": "admin-usage",
+      "url": "/admin/usage",
+      "ms": 2017,
+      "issues": []
+    },
+    {
+      "name": "admin-announcements",
+      "url": "/admin/announcements",
+      "ms": 2007,
+      "issues": []
+    },
+    {
+      "name": "admin-audit",
+      "url": "/admin/audit",
+      "ms": 2035,
+      "issues": []
+    },
+    {
+      "name": "admin-settings",
+      "url": "/admin/settings",
+      "ms": 2029,
+      "issues": []
+    },
+    {
+      "name": "admin-kyc",
+      "url": "/admin/kyc",
+      "ms": 2072,
+      "issues": []
+    },
+    {
+      "name": "admin-plugins",
+      "url": "/admin/plugins",
+      "ms": 2043,
+      "issues": []
+    },
+    {
+      "name": "admin-translations",
+      "url": "/admin/translations",
+      "ms": 2061,
+      "issues": []
+    },
+    {
+      "name": "admin-sip-trunks",
+      "url": "/admin/sip-trunks",
+      "ms": 1988,
+      "issues": []
+    },
+    {
+      "name": "admin-storage",
+      "url": "/admin/settings",
+      "ms": 2792,
+      "issues": []
+    },
+    {
+      "name": "api-docs",
+      "url": "/api/docs/",
+      "ms": 0,
+      "issues": []
+    },
+    {
+      "name": "widget-js",
+      "url": "/widget.js",
+      "ms": 0,
+      "issues": []
+    },
+    {
+      "name": "openapi",
+      "url": "/api/v1/openapi.json",
+      "ms": 0,
+      "issues": []
+    },
+    {
+      "name": "robots",
+      "url": "/robots.txt",
+      "ms": 0,
+      "issues": []
+    },
+    {
+      "name": "sitemap",
+      "url": "/sitemap.xml",
+      "ms": 0,
+      "issues": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage/
+
+# Local test output and archives
+e2e-output/
+*.tgz
+.claude/settings.local.json
+VoxPilot-documentations/videos/*.webm
+VoxPilot-documentations/videos/.rec-*/

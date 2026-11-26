@@ -1,0 +1,48 @@
+# Production-like stack: PostgreSQL 16 + pgvector, the API (serves the web app) and a separate worker.
+#   npm run setup            # creates .env with strong secrets — then edit providers/domain
+#   docker compose -f infrastructure/docker/docker-compose.yml up -d --build
+#   docker compose -f infrastructure/docker/docker-compose.yml exec api node dist/seed.js   # optional demo data
+name: voxpilot
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: voxpilot
+      POSTGRES_USER: voxpilot
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_in_production}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U voxpilot -d voxpilot']
+      interval: 5s
+      retries: 20
+    # Intentionally not published to the host.
+
+  api:
+    build: { context: ../.., dockerfile: infrastructure/docker/Dockerfile }
+    restart: unless-stopped
+    env_file: ../../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://voxpilot:${POSTGRES_PASSWORD:-change_me_in_production}@db:5432/voxpilot
+      RUN_WORKER_IN_PROCESS: 'false'
+      STORAGE_DIR: /data/storage
+    volumes: [storage:/data/storage]
+    depends_on: { db: { condition: service_healthy } }
+    ports: ['127.0.0.1:4000:4000']
+
+  worker:
+    build: { context: ../.., dockerfile: infrastructure/docker/Dockerfile }
+    restart: unless-stopped
+    env_file: ../../.env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://voxpilot:${POSTGRES_PASSWORD:-change_me_in_production}@db:5432/voxpilot
+      STORAGE_DIR: /data/storage
+    volumes: [storage:/data/storage]
+    command: ['node', 'dist/worker.js']
+    depends_on: { api: { condition: service_healthy } }
+
+volumes:
+  pgdata:
+  storage:

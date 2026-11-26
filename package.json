@@ -1,0 +1,36 @@
+{
+  "name": "voxpilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VoxPilot — AI Voice Calling Agents, Lead Generation & CRM SaaS Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/bin.mjs concurrently -k -n api,web -c magenta,cyan \"npm run dev -w @voxpilot/api\" \"npm run dev -w @voxpilot/web\"",
+    "dev:api": "npm run dev -w @voxpilot/api",
+    "dev:web": "npm run dev -w @voxpilot/web",
+    "worker": "npm run worker -w @voxpilot/api",
+    "db:generate": "npm run db:generate -w @voxpilot/api",
+    "db:push": "npm run db:migrate -w @voxpilot/api",
+    "db:migrate": "npm run db:migrate -w @voxpilot/api",
+    "db:seed": "npm run db:seed -w @voxpilot/api",
+    "db:reset": "npm run db:reset -w @voxpilot/api",
+    "build": "npm run build -w @voxpilot/web && npm run build -w @voxpilot/api",
+    "start": "npm run start -w @voxpilot/api",
+    "start:worker": "npm run start:worker -w @voxpilot/api",
+    "typecheck": "npm run typecheck -w @voxpilot/shared && npm run typecheck -w @voxpilot/api && npm run typecheck -w @voxpilot/web",
+    "test": "npm run test -w @voxpilot/api",
+    "brand": "node scripts/build-brand.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "playwright-core": "^1.65.1",
+    "typescript": "5.9.3"
+  }
+}
