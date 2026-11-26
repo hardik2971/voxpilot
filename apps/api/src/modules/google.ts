@@ -20,7 +20,7 @@ import { syncNow } from '../engine/google-sync';
 export const googleRouter = Router(); // tenant: /integrations/google/*
 export const googlePublicRouter = Router(); // public: /oauth/google/callback
 
-const NONCE_COOKIE = 'vp_google_oauth';
+const NONCE_COOKIE = config.cookieName('vp_google_oauth');
 const COOKIE_PATH = '/api/v1/oauth/google';
 
 googleRouter.use(requireTenant, requirePlugin('google_workspace'));

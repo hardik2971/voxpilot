@@ -1,6 +1,8 @@
 import { isPluginEnabled } from './services/plugins';
 import { AppError } from './lib/errors';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import express, { type Router } from 'express';
 import cors from 'cors';
@@ -42,10 +44,27 @@ import { mountWidget, widgetsRouter } from './modules/widget';
 import { devApiRouter } from './modules/devapi';
 import { storageAdminRouter, tenantStorageRouter } from './modules/storage';
 
+/**
+ * Behind Firebase Hosting every request arrives from the proxy function, so rate limits and audit logs would see
+ * Google's IPs. The function sends the visitor's IP with a shared secret; only then is that IP trusted.
+ */
+export function firebaseClientIp(secret: string): express.RequestHandler {
+  const expected = Buffer.from(secret);
+  return (req, _res, next) => {
+    const given = Buffer.from(req.get('x-vp-proxy-secret') ?? '');
+    const ip = (req.get('x-vp-client-ip') ?? '').trim();
+    if (given.length === expected.length && crypto.timingSafeEqual(given, expected) && net.isIP(ip)) req.headers['x-forwarded-for'] = ip;
+    delete req.headers['x-vp-proxy-secret'];
+    delete req.headers['x-vp-client-ip'];
+    next();
+  };
+}
+
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
+  if (config.firebaseProxySecret) app.use(firebaseClientIp(config.firebaseProxySecret));
 
   app.use(requestId);
   app.use(

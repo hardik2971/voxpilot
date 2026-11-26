@@ -58,8 +58,12 @@ if [ -z "$ADMIN_PASS" ] || [ "$ADMIN_PASS" = "SuperAdmin@123" ]; then
 fi
 set_env SEED_SUPERADMIN_EMAIL "$ADMIN_EMAIL"
 set_env NODE_ENV production
-set_env APP_URL "https://${DOMAIN}"
-set_env API_URL "https://${DOMAIN}"
+# Keep APP_URL / API_URL when .env already names a real HTTPS site (e.g. the web app on Firebase Hosting);
+# providers (Twilio, Plivo, payments, WhatsApp) always call this server directly.
+for k in APP_URL API_URL; do
+  v=$(get_env "$k" || true)
+  if [[ "$v" != https://* || "$v" == *your-domain.com* ]]; then set_env "$k" "https://${DOMAIN}"; fi
+done
 set_env PUBLIC_WEBHOOK_BASE_URL "https://${DOMAIN}"
 set_env DATABASE_URL "$DB_URL"
 set_env SERVE_WEB true

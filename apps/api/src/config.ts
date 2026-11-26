@@ -38,6 +38,8 @@ const envSchema = z.object({
   PORT: z.coerce.number().optional(),
   CORS_ORIGINS: z.string().optional(),
   SERVE_WEB: bool(false),
+  /** Set when the web app is served through Firebase Hosting + the VoxPilot proxy function (same value on both sides). */
+  FIREBASE_PROXY_SECRET: z.string().min(32).optional().or(z.literal('')),
 
   DATABASE_URL: z.string().optional().default(''),
   PGLITE_DATA_DIR: z.string().default('./data/pglite'),
@@ -162,6 +164,10 @@ export const config = {
     .filter(Boolean),
   sandboxPayments: truthy(env.SANDBOX_PAYMENTS, !isProd),
   callSimulator: truthy(env.CALL_SIMULATOR, true),
+  /** Shared secret proving a request came through the Firebase proxy function (enables real client IPs). */
+  firebaseProxySecret: env.FIREBASE_PROXY_SECRET || '',
+  /** Firebase Hosting forwards only the cookie named __session, so behind it every cookie uses that name (their paths never overlap). */
+  cookieName: (name: string) => (env.FIREBASE_PROXY_SECRET ? '__session' : name),
   encryptionKey: env.ENCRYPTION_KEY || 'dev-only-encryption-key-change-me',
 };
 

@@ -31,7 +31,7 @@ import { defaultCompliance, defaultRecordingPolicy } from './tenant-defaults';
 
 export const authRouter = Router();
 
-const REFRESH_COOKIE = 'vp_rt';
+const REFRESH_COOKIE = config.cookieName('vp_rt');
 const BCRYPT_COST = 12;
 const DUMMY_HASH = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), BCRYPT_COST);
 

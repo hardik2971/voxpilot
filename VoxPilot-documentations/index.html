@@ -283,6 +283,24 @@ pm2 restart all
 # later releases (backs up the database, builds, migrates, reloads):
 bash infrastructure/deployment/update-ubuntu.sh</code></pre></div>
   <div class="callout warn">On first boot the API creates the default plans, credit packages and the first Super Admin from <code>SEED_SUPERADMIN_EMAIL</code>/<code>SEED_SUPERADMIN_PASSWORD</code>. In production it refuses the demo password <code>SuperAdmin@123</code>. Do <b>not</b> run <code>npm run db:seed</code> on a production server: it also loads the demo workspaces.</div>
+  <h3>Optional — website on Firebase Hosting</h3>
+  <p>The Ubuntu server keeps running the API, database, worker and call engine. Firebase Hosting serves the web assets from its CDN and forwards every other request (API, pages, <code>robots.txt</code>, <code>widget.js</code>) to the server through the <code>voxpilotProxy</code> Cloud Function, so the browser sees one origin. Firebase forwards only the <code>__session</code> cookie, so the server names its cookies <code>__session</code> whenever <code>FIREBASE_PROXY_SECRET</code> is set; the same secret lets the server trust the visitor IP the proxy sends (rate limits and audit logs stay per visitor). Telephony, payment and WhatsApp webhooks always go straight to the server via <code>PUBLIC_WEBHOOK_BASE_URL</code>.</p>
+  <div class="pre"><pre><code># server .env
+APP_URL=https://&lt;project&gt;.web.app
+API_URL=https://&lt;project&gt;.web.app
+PUBLIC_WEBHOOK_BASE_URL=https://&lt;server-domain&gt;
+FIREBASE_PROXY_SECRET=&lt;random, 32+ chars&gt;
+
+# infrastructure/firebase/functions/.env (not committed)
+VOXPILOT_API_ORIGIN=https://&lt;server-domain&gt;
+VOXPILOT_PROXY_SECRET=&lt;same secret&gt;
+
+# deploy from your PC (Blaze plan; project id in .firebaserc)
+npm run build
+cd infrastructure/firebase/functions &amp;&amp; npm install &amp;&amp; cd ../../..
+npx firebase-tools login
+npx firebase-tools deploy</code></pre></div>
+  <p>Set the function region in both <code>firebase.json</code> and <code>infrastructure/firebase/functions/index.js</code> (default <code>us-central1</code>), ideally close to the server.</p>
   <h3>Option B — manual (PM2 + Nginx)</h3>
   <div class="pre"><pre><code>npm ci
 npm run setup                  # then edit .env: NODE_ENV=production, URLs, DATABASE_URL, SERVE_WEB=true
