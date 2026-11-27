@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { AlertTriangle, Code2, Globe, MessageSquare, Mic, Palette, Play, Plus, RefreshCw, Save, Send, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Code2, Globe, MessageSquare, Mic, Palette, Play, Plus, RefreshCw, Save, Send, Settings2, ShieldCheck, Trash2, X } from 'lucide-react';
 import { api, errorMessage, type Paged } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cn, fmtDateTime, fmtRelative, formatDuration, fullName } from '../../lib/format';
-import { Badge, Button, Callout, Card, CardHeader, CopyButton, DataTable, EmptyState, ErrorState, Field, Input, Modal, PageHeader, Pagination, PermissionDenied, Segmented, Select, Skeleton, StatusBadge, Switch, Tabs, Textarea, useConfirm, type Column } from '../../components/ui';
+import { Badge, Button, Callout, Card, CardHeader, CopyButton, DataTable, EmptyState, ErrorState, Field, Input, PageHeader, Pagination, PermissionDenied, Segmented, Select, Skeleton, StatusBadge, Switch, Tabs, Textarea, useConfirm, type Column } from '../../components/ui';
 import { dispositionLabel } from './calls/CallsList';
 
 interface Appearance {
@@ -412,22 +412,88 @@ function Conversations({ widget }: { widget: Widget }) {
   );
 }
 
-// ------------------------------------------------------------------ Page
+// ------------------------------------------------------------------ Pages
 type DetailTab = 'setup' | 'embed' | 'live' | 'conversations';
+
+function usePublishedAgents(enabled: boolean) {
+  const agentsQ = useQuery({ queryKey: ['agents-published'], queryFn: () => api.get<{ items: { id: string; name: string; status: string; publishedVersion: number | null }[] }>('/agents'), enabled });
+  const published = useMemo(() => (agentsQ.data?.items ?? []).filter((a) => a.publishedVersion && a.status !== 'archived').map((a) => ({ id: a.id, name: a.name })), [agentsQ.data]);
+  return { published, loading: agentsQ.isLoading };
+}
+
+/** Full-page "New widget" form (replaces the old modal) at /app/widgets/new. */
+export function NewWidget() {
+  const { can } = useAuth();
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const { published, loading } = usePublishedAgents(can('agents.view'));
+  const [form, setForm] = useState<WidgetForm>(DEFAULT_FORM);
+  // Pre-select the first published agent once the list arrives (unless the user already chose one).
+  useEffect(() => {
+    if (!form.agentId && published[0]) setForm((f) => ({ ...f, agentId: published[0]!.id }));
+  }, [published]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const create = useMutation({
+    mutationFn: (f: WidgetForm) => api.post<Widget>('/widgets', f),
+    onSuccess: (w) => {
+      toast.success('Widget created — copy the embed snippet to your site');
+      qc.invalidateQueries({ queryKey: ['widgets'] });
+      nav(`/app/widgets?widget=${w.id}&tab=embed`);
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+
+  if (!can('widgets.manage')) return <PermissionDenied what="website widgets" />;
+  const back = () => nav('/app/widgets');
+  const submit = () => {
+    const err = validate(form);
+    if (err) return toast.error(err);
+    create.mutate(form);
+  };
+
+  return (
+    <div>
+      <div className="mb-3">
+        <Button variant="ghost" size="sm" icon={ArrowLeft} onClick={back}>
+          Back to widgets
+        </Button>
+      </div>
+      <PageHeader
+        breadcrumbs={[{ label: 'Website widget', to: '/app/widgets' }, { label: 'New widget' }]}
+        title="New website widget"
+        description="Pick the agent, restrict it to your domains and match your brand."
+      />
+      <Card>
+        {loading ? <Skeleton className="h-96" /> : <WidgetEditor form={form} setForm={setForm} agents={published} />}
+        <div className="mt-6 flex flex-wrap items-center justify-end gap-2 border-t border-ink-100 pt-4">
+          <Button variant="outline" onClick={back}>
+            Cancel
+          </Button>
+          <Button icon={Plus} loading={create.isPending} onClick={submit}>
+            Create widget
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
 
 export default function Widgets() {
   const { can } = useAuth();
+  const nav = useNavigate();
   const qc = useQueryClient();
   const confirm = useConfirm();
   const manage = can('widgets.manage');
   const list = useQuery({ queryKey: ['widgets'], queryFn: () => api.get<{ items: Widget[] }>('/widgets'), enabled: can('agents.view') });
-  const agentsQ = useQuery({ queryKey: ['agents-published'], queryFn: () => api.get<{ items: { id: string; name: string; status: string; publishedVersion: number | null }[] }>('/agents'), enabled: can('agents.view') });
-  const published = useMemo(() => (agentsQ.data?.items ?? []).filter((a) => a.publishedVersion && a.status !== 'archived').map((a) => ({ id: a.id, name: a.name })), [agentsQ.data]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<DetailTab>('setup');
-  const [creating, setCreating] = useState(false);
-  const [newForm, setNewForm] = useState<WidgetForm>(DEFAULT_FORM);
+  const { published } = usePublishedAgents(can('agents.view'));
+  const [params, setParams] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<string | null>(params.get('widget'));
+  const [tab, setTab] = useState<DetailTab>((params.get('tab') as DetailTab) || 'setup');
   const [form, setForm] = useState<WidgetForm | null>(null);
+  // Arriving from the New widget page: open that widget once, then clean the URL.
+  useEffect(() => {
+    if (params.has('widget') || params.has('tab')) setParams({}, { replace: true });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const items = list.data?.items ?? [];
   const selected = items.find((w) => w.id === selectedId) ?? items[0] ?? null;
@@ -437,18 +503,6 @@ export default function Widgets() {
   }, [selected?.id, selected?.updatedAt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const invalidate = () => qc.invalidateQueries({ queryKey: ['widgets'] });
-  const create = useMutation({
-    mutationFn: (f: WidgetForm) => api.post<Widget>('/widgets', f),
-    onSuccess: (w) => {
-      toast.success('Widget created — copy the embed snippet to your site');
-      setCreating(false);
-      setNewForm(DEFAULT_FORM);
-      setSelectedId(w.id);
-      setTab('embed');
-      invalidate();
-    },
-    onError: (e) => toast.error(errorMessage(e)),
-  });
   const save = useMutation({
     mutationFn: (f: WidgetForm) => api.patch<Widget>(`/widgets/${selected!.id}`, f),
     onSuccess: () => {
@@ -478,10 +532,7 @@ export default function Widgets() {
   if (!can('agents.view')) return <PermissionDenied what="website widgets" />;
 
   const dirty = !!(selected && form && JSON.stringify(form) !== JSON.stringify(toForm(selected)));
-  const startCreate = () => {
-    setNewForm({ ...DEFAULT_FORM, agentId: published[0]?.id ?? '' });
-    setCreating(true);
-  };
+  const startCreate = () => nav('/app/widgets/new');
 
   return (
     <div>
@@ -673,35 +724,6 @@ export default function Widgets() {
           )}
         </>
       )}
-
-      <Modal
-        open={creating}
-        onClose={() => setCreating(false)}
-        size="2xl"
-        icon={Globe}
-        title="New website widget"
-        description="Pick the agent, restrict it to your domains and match your brand."
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setCreating(false)}>
-              Cancel
-            </Button>
-            <Button
-              icon={Plus}
-              loading={create.isPending}
-              onClick={() => {
-                const err = validate(newForm);
-                if (err) return toast.error(err);
-                create.mutate(newForm);
-              }}
-            >
-              Create widget
-            </Button>
-          </>
-        }
-      >
-        <WidgetEditor form={newForm} setForm={setNewForm} agents={published} />
-      </Modal>
     </div>
   );
 }

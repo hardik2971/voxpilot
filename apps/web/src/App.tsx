@@ -45,6 +45,7 @@ const A = {
   Settings: lazy(() => import('./pages/app/Settings')),
   Forms: lazy(() => import('./pages/app/Forms')),
   Widgets: lazy(() => import('./pages/app/Widgets')),
+  NewWidget: lazy(() => import('./pages/app/Widgets').then((m) => ({ default: m.NewWidget }))),
   Messaging: lazy(() => import('./pages/app/Messaging')),
   Verification: lazy(() => import('./pages/app/Verification')),
 };
@@ -155,6 +156,7 @@ export default function App() {
           <Route path="settings" element={<A.Settings />} />
           <Route path="forms" element={<A.Forms />} />
           <Route path="widgets" element={<A.Widgets />} />
+          <Route path="widgets/new" element={<A.NewWidget />} />
           <Route path="messaging" element={<A.Messaging />} />
           <Route path="verification" element={<A.Verification />} />
           <Route path="*" element={<P.NotFound />} />
