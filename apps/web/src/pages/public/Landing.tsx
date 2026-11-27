@@ -33,6 +33,7 @@ import { PublicNav } from '../../components/layout/PublicLayout';
 import { Badge, Button, LogoMark, Waveform } from '../../components/ui';
 import { cn, formatMoney } from '../../lib/format';
 import { DashboardMockup } from './DashboardMockup';
+import { LiveCallCard } from './LiveCallCard';
 import { limitLabel, usePublicPlans } from './publicData';
 
 function SectionHeading({ kicker, title, sub, dark, center = true }: { kicker: string; title: ReactNode; sub?: string; dark?: boolean; center?: boolean }) {
@@ -138,12 +139,6 @@ function TrustStrip() {
 }
 
 function AgentSection() {
-  const turns = [
-    { who: 'agent', text: 'Hi Olivia, this is Ava from Brightline Solar. You asked about lowering your energy bill — do you have two minutes?' },
-    { who: 'caller', text: 'Sure. Do you offer financing?' },
-    { who: 'agent', text: 'Yes — $0-down loans with 10 to 20 year terms. Would you like a free 30-minute consultation?' },
-    { who: 'caller', text: 'Tomorrow at 2pm works for me.' },
-  ];
   return (
     <section className="bg-white py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2">
@@ -162,42 +157,7 @@ function AgentSection() {
         </div>
         <div className="relative">
           <div className="absolute inset-0 -rotate-3 rounded-[32px] bg-gradient-to-br from-brand-200 to-accent-400/40" />
-          <div className="relative rounded-[28px] border border-ink-200 bg-white p-6 shadow-[var(--shadow-pop)]">
-            <div className="flex items-center gap-3">
-              <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-white">
-                <Bot size={22} />
-                <span className="absolute -right-0.5 -top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-emerald-500" />
-              </span>
-              <div>
-                <div className="font-semibold text-ink-900">Ava — Solar Lead Qualifier</div>
-                <div className="text-xs text-ink-500">Live call · 01:42 · English (US)</div>
-              </div>
-              <div className="ml-auto rounded-xl bg-gradient-to-br from-brand-600 to-brand-800 px-3 py-2">
-                <Waveform bars={9} />
-              </div>
-            </div>
-            <div className="mt-5 space-y-3">
-              {turns.map((t, i) => (
-                <div key={i} className={cn('flex', t.who === 'caller' && 'justify-end')}>
-                  <div className={cn('max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed', t.who === 'agent' ? 'rounded-tl-md bg-brand-50 text-ink-800' : 'rounded-tr-md bg-ink-900 text-white')}>{t.text}</div>
-                </div>
-              ))}
-            </div>
-            <div className="mt-5 grid grid-cols-3 gap-2 border-t border-ink-100 pt-4 text-center">
-              <div>
-                <div className="text-xs text-ink-500">Sentiment</div>
-                <div className="text-sm font-semibold text-emerald-600">Positive</div>
-              </div>
-              <div>
-                <div className="text-xs text-ink-500">Lead score</div>
-                <div className="text-sm font-semibold text-ink-900">86 · Hot</div>
-              </div>
-              <div>
-                <div className="text-xs text-ink-500">Outcome</div>
-                <div className="text-sm font-semibold text-brand-700">Booked</div>
-              </div>
-            </div>
-          </div>
+          <LiveCallCard />
         </div>
       </div>
     </section>

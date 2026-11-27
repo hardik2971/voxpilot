@@ -1,5 +1,6 @@
 import { BarChart3, Bell, Bot, CalendarCheck, Gauge, Megaphone, PhoneCall, Settings, Target, Users, Zap } from 'lucide-react';
 import { LogoMark, Waveform } from '../../components/ui';
+import { HeroPhone } from './PhoneMockup';
 
 /** High-fidelity product preview built in HTML/CSS/SVG (no images). */
 export function DashboardMockup() {
@@ -155,6 +156,8 @@ export function DashboardMockup() {
       <div className="absolute -right-3 -top-4 hidden items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur md:flex">
         <Zap size={12} className="text-amber-300" /> Product preview
       </div>
+      {/* mobile app phone, overlapping the laptop's lower-right corner */}
+      <HeroPhone />
     </div>
   );
 }

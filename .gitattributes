@@ -4,3 +4,6 @@
 *.pdf binary
 *.wav binary
 *.mp3 binary
+
+# Mobile app source never ships in the server upload package (git archive)
+apps/mobile export-ignore

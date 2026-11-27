@@ -62,6 +62,29 @@
     0%, 100% { transform: scaleY(0.35); }
     50% { transform: scaleY(1); }
   }
+
+  /* Marketing-page motion (phone mockup, live-call chat demo) */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-rise-in: rise-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-bubble-in: bubble-in 0.42s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-typing-dot: typing-dot 1s ease-in-out infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes bubble-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes typing-dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+    30% { transform: translateY(-3px); opacity: 1; }
+  }
 }
 
 @layer base {
@@ -89,6 +112,10 @@
   .vp-grid-bg {
     background-image: linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
     background-size: 48px 48px;
+  }
+  /* Decorative marketing mockups: freeze all motion for users who ask for less. */
+  @media (prefers-reduced-motion: reduce) {
+    .vp-reduce-motion, .vp-reduce-motion * { animation: none !important; transition: none !important; }
   }
   .vp-card { @apply rounded-2xl border border-ink-200/70 bg-white shadow-[var(--shadow-card)]; }
 }
