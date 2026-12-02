@@ -43,7 +43,7 @@ flutter build ipa                             # App Store (on a Mac)
 To change the server address without rebuilding, long-press the logo on the sign-in screen. The address is saved on the device.
 
 Before publishing to the stores:
-- Set your own `applicationId` / bundle id. The default is `io.voxpilot.voxpilot_mobile`.
+- Set your own `applicationId` / bundle id. The default is `com.infidec.voxpilot` (Android and iOS).
 - Sign Android release builds with an upload key. They currently use the debug key.
 
 ## Sign-in

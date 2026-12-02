@@ -1,4 +1,4 @@
-package io.voxpilot.voxpilot_mobile
+package com.infidec.voxpilot
 
 import io.flutter.embedding.android.FlutterActivity
 
