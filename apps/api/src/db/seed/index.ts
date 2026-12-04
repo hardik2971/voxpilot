@@ -570,6 +570,27 @@ async function wipeDemo() {
   await db.delete(s.announcements);
 }
 
+/**
+ * Adds only the demo workspace (owner login + sample data) to a live platform, e.g. a public demo site with
+ * DEMO_MODE=true. Never wipes anything and skips the extra tenants, announcements and sample jobs of a full seed.
+ */
+export async function seedDemoWorkspaceOnly() {
+  await runMigrations();
+  await ensureBaseData();
+  const [existing] = await db.select({ id: s.tenants.id }).from(s.tenants).where(eq(s.tenants.slug, DEMO_SLUG));
+  const [taken] = await db.select({ id: s.users.id }).from(s.users).where(eq(s.users.email, DEMO_USER.email));
+  if (existing || taken) {
+    console.log(`ℹ The demo workspace or ${DEMO_USER.email} already exists. Nothing changed.`);
+    return null;
+  }
+  const plansBySlug = new Map((await db.select().from(s.plans)).map((p) => [p.slug, p]));
+  const demo = await seedDemoWorkspace(plansBySlug);
+  console.log(`
+✔ Demo workspace ready. Owner login: ${DEMO_USER.email}  /  ${DEMO_USER.password}
+`);
+  return demo;
+}
+
 export async function seedDemo(force = false) {
   await runMigrations();
   await ensureBaseData();
@@ -604,7 +625,7 @@ export async function seedDemo(force = false) {
 
 const isMain = process.argv[1] && /seed[\\/]index\.(ts|js)$|seed\.js$/.test(process.argv[1]);
 if (isMain) {
-  seedDemo(process.argv.includes('--force'))
+  (process.argv.includes('--workspace-only') ? seedDemoWorkspaceOnly() : seedDemo(process.argv.includes('--force')))
     .then(async () => {
       await closeDb();
       process.exit(0);

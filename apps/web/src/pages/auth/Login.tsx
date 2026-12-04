@@ -11,10 +11,10 @@ import { useT } from '../../lib/i18n';
 import { useBranding } from '../../lib/branding';
 import type { MessageKey } from '@voxpilot/shared';
 
-const DEMOS: { label: MessageKey; email: string; password: string; icon: typeof Building2; hint: MessageKey }[] = [
-  { label: 'auth.demo.owner', email: 'demo@voxpilot.test', password: 'Demo@1234', icon: Building2, hint: 'auth.demo.ownerHint' },
-  { label: 'auth.demo.admin', email: 'superadmin@voxpilot.test', password: 'SuperAdmin@123', icon: ShieldCheck, hint: 'auth.demo.adminHint' },
-];
+const DEMO_STYLE: Record<'owner' | 'super_admin', { label: MessageKey; icon: typeof Building2; hint: MessageKey }> = {
+  owner: { label: 'auth.demo.owner', icon: Building2, hint: 'auth.demo.ownerHint' },
+  super_admin: { label: 'auth.demo.admin', icon: ShieldCheck, hint: 'auth.demo.adminHint' },
+};
 
 export default function Login() {
   const { login } = useAuth();
@@ -43,6 +43,8 @@ export default function Login() {
       setBusy(false);
     }
   }
+
+  const demos = (cfg?.demoAccounts ?? []).filter((d) => d.role in DEMO_STYLE).map((d) => ({ ...d, ...DEMO_STYLE[d.role] }));
 
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
@@ -90,14 +92,14 @@ export default function Login() {
         </Button>
       </form>
 
-      {cfg?.demoMode !== false && (
+      {demos.length > 0 && (
         <div className="mt-8">
           <div className="relative mb-4 text-center">
             <span className="absolute inset-x-0 top-1/2 h-px bg-ink-100" />
             <span className="relative bg-white px-3 text-xs font-semibold uppercase tracking-wider text-ink-400">{t('auth.login.demoAccounts')}</span>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {DEMOS.map((d) => (
+          <div className={`grid gap-2 ${demos.length > 1 ? 'sm:grid-cols-2' : ''}`}>
+            {demos.map((d) => (
               <button
                 key={d.email}
                 type="button"
@@ -105,7 +107,7 @@ export default function Login() {
                 onClick={() => {
                   setEmail(d.email);
                   setPassword(d.password);
-                  void doLogin(d.email, d.password);
+                  setError(null);
                 }}
                 className="group flex items-start gap-3 rounded-xl border border-ink-200 p-3 text-left transition hover:border-brand-300 hover:bg-brand-50/50 disabled:opacity-50"
               >

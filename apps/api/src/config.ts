@@ -105,6 +105,7 @@ const envSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
   /** Enables the built-in sandbox checkout (no real money). Never enable in production with real customers. */
   SANDBOX_PAYMENTS: z.string().optional(),
+  DEMO_MODE: z.string().optional(),
   /** Enables the call simulator when no telephony credentials are configured. */
   CALL_SIMULATOR: z.string().optional(),
   SIMULATOR_SPEED: z.coerce.number().default(1),
@@ -163,6 +164,8 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   sandboxPayments: truthy(env.SANDBOX_PAYMENTS, !isProd),
+  /** Show the demo login buttons on the web and mobile sign-in screens. Defaults to on outside production. */
+  demoMode: truthy(env.DEMO_MODE, !isProd),
   callSimulator: truthy(env.CALL_SIMULATOR, true),
   /** Shared secret proving a request came through the Firebase proxy function (enables real client IPs). */
   firebaseProxySecret: env.FIREBASE_PROXY_SECRET || '',

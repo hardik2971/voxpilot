@@ -43,7 +43,7 @@ export function useTenant() {
 export function usePublicConfig() {
   return useQuery({
     queryKey: ['public-config'],
-    queryFn: () => api.get<{ platformName: string; supportEmail: string; signupEnabled: boolean; trialCredits: number; maintenance: { enabled: boolean; message: string }; demoMode: boolean; sandboxPayments: boolean }>('/public/config'),
+    queryFn: () => api.get<{ platformName: string; supportEmail: string; signupEnabled: boolean; trialCredits: number; maintenance: { enabled: boolean; message: string }; demoMode: boolean; demoAccounts?: { role: 'owner' | 'super_admin'; email: string; password: string }[]; sandboxPayments: boolean }>('/public/config'),
     staleTime: 60_000,
   });
 }

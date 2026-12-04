@@ -24,6 +24,37 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   String? _error;
   late final _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
   late final _wave = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+  /// Demo logins the server publishes when DEMO_MODE is on (workspace logins only; the app has no Super Admin area).
+  List<({String email, String password})> _demos = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDemos();
+  }
+
+  Future<void> _loadDemos() async {
+    try {
+      final cfg = await context.read<Session>().api.get('/public/config');
+      final list = (cfg is Map ? cfg['demoAccounts'] : null) as List? ?? const [];
+      final demos = [
+        for (final d in list)
+          if (d is Map && d['role'] == 'owner' && d['email'] is String && d['password'] is String) (email: d['email'] as String, password: d['password'] as String),
+      ];
+      if (mounted) setState(() => _demos = demos);
+    } catch (_) {
+      // No demo logins when the server is unreachable or demo mode is off.
+    }
+  }
+
+  void _fillDemo(({String email, String password}) d) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      _email.text = d.email;
+      _password.text = d.password;
+      _error = null;
+    });
+  }
 
   @override
   void dispose() {
@@ -202,6 +233,16 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                             ),
                           ),
                         ),
+                        if (_demos.isNotEmpty) ...[
+                          const SizedBox(height: 22),
+                          Row(children: [
+                            const Expanded(child: Divider()),
+                            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('DEMO ACCOUNT', style: TextStyle(color: VpColors.ink400, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.2))),
+                            const Expanded(child: Divider()),
+                          ]),
+                          const SizedBox(height: 12),
+                          for (final d in _demos) _DemoCard(email: d.email, onTap: _busy ? null : () => _fillDemo(d)),
+                        ],
                         const SizedBox(height: 22),
                         Row(children: [
                           const Expanded(child: Divider()),
@@ -232,6 +273,42 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
       ),
     );
   }
+}
+
+class _DemoCard extends StatelessWidget {
+  const _DemoCard({required this.email, required this.onTap});
+  final String email;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+        color: VpColors.brand50,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: VpColors.brand100)),
+            child: Row(children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(gradient: VpColors.heroGradient, borderRadius: BorderRadius.circular(12)),
+                child: const Icon(Icons.business_rounded, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Workspace owner', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: VpColors.ink900)),
+                  const SizedBox(height: 2),
+                  Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: VpColors.ink500)),
+                ]),
+              ),
+              const Text('Tap to fill', style: TextStyle(color: VpColors.brand700, fontWeight: FontWeight.w600, fontSize: 12.5)),
+            ]),
+          ),
+        ),
+      );
 }
 
 class _Label extends StatelessWidget {

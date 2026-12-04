@@ -16,6 +16,17 @@ import { openApiDocument } from './openapi';
 
 export const publicRouter = Router();
 
+/**
+ * One-click demo logins for the sign-in screens (web + mobile), only when DEMO_MODE is on.
+ * The Super Admin login is never published in production, even on a demo site.
+ */
+function demoAccounts() {
+  if (!config.demoMode) return [];
+  const list = [{ role: 'owner', email: process.env.SEED_DEMO_EMAIL || 'demo@voxpilot.test', password: process.env.SEED_DEMO_PASSWORD || 'Demo@1234' }];
+  if (!config.isProd) list.push({ role: 'super_admin', email: process.env.SEED_SUPERADMIN_EMAIL || 'superadmin@voxpilot.test', password: process.env.SEED_SUPERADMIN_PASSWORD || 'SuperAdmin@123' });
+  return list;
+}
+
 publicRouter.get('/public/config', async (_req, res) => {
   const s = await getSettings();
   const b = s.branding;
@@ -25,7 +36,8 @@ publicRouter.get('/public/config', async (_req, res) => {
     signupEnabled: s.signup.enabled,
     trialCredits: s.signup.trialCredits,
     maintenance: s.maintenance,
-    demoMode: !config.isProd,
+    demoMode: config.demoMode,
+    demoAccounts: demoAccounts(),
     sandboxPayments: config.sandboxPayments,
     featureFlags: s.featureFlags,
     branding: { appName: b.appName, tagline: b.tagline, primaryColor: b.primaryColor, accentColor: b.accentColor, logoUrl: b.logoUrl, faviconUrl: b.faviconUrl, supportEmail: b.supportEmail },

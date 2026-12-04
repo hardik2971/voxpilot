@@ -11,6 +11,7 @@ export interface PlatformConfig {
   trialCredits: number;
   maintenance: { enabled: boolean; message: string };
   demoMode: boolean;
+  demoAccounts?: { role: 'owner' | 'super_admin'; email: string; password: string }[];
   sandboxPayments: boolean;
   featureFlags?: Record<string, boolean>;
   branding?: { appName: string; tagline: string; primaryColor: string; accentColor: string; logoUrl: string; faviconUrl: string; supportEmail: string };
