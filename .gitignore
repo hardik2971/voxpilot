@@ -17,3 +17,10 @@ VoxPilot-documentations/videos/.rec-*/
 
 # Firebase CLI cache
 .firebase/
+
+# Play Store pack: never commit the upload key, its passwords, the reviewer login or app builds
+VoxPilot-PlayStore/keys/
+VoxPilot-PlayStore/review-login.txt
+VoxPilot-PlayStore/release/
+*.jks
+*.keystore
