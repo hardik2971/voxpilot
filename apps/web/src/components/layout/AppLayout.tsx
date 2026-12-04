@@ -186,7 +186,7 @@ function NotificationsBell() {
                 </button>
               )}
             </div>
-            <div className="vp-scroll max-h-[420px] overflow-y-auto">
+            <div className="vp-scroll max-h-[min(420px,calc(100dvh-10rem))] overflow-y-auto overscroll-contain">
               {data?.announcements?.map((a: any) => (
                 <div key={a.id} className="border-b border-ink-100 bg-brand-50/60 px-4 py-3">
                   <div className="flex items-center gap-2 text-xs font-semibold text-brand-700">

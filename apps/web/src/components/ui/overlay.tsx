@@ -24,11 +24,12 @@ export function Modal({ open, onClose, title, description, children, footer, siz
   useEscape(open, onClose);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-ink-950/50 backdrop-blur-[2px] animate-[var(--animate-fade-in)]" onClick={onClose} />
-      <div className={cn('relative my-8 w-full rounded-2xl bg-white shadow-[var(--shadow-pop)] animate-[var(--animate-fade-in)]', widths[size])}>
+      {/* Capped to the viewport: header and footer stay put, the body scrolls when the content is taller. */}
+      <div className={cn('relative flex max-h-[90dvh] w-full flex-col rounded-2xl bg-white shadow-[var(--shadow-pop)] animate-[var(--animate-fade-in)] sm:max-h-[85dvh]', widths[size])}>
         {(title || description) && (
-          <div className="flex items-start gap-3 border-b border-ink-100 px-6 py-4">
+          <div className="flex shrink-0 items-start gap-3 border-b border-ink-100 px-6 py-4">
             {Icon && (
               <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                 <Icon size={18} />
@@ -43,8 +44,8 @@ export function Modal({ open, onClose, title, description, children, footer, siz
             </button>
           </div>
         )}
-        <div className="px-6 py-5">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-ink-100 bg-ink-50/60 px-6 py-3.5">{footer}</div>}
+        <div className="vp-scroll vp-modal-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">{children}</div>
+        {footer && <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 rounded-b-2xl border-t border-ink-100 bg-ink-50/60 px-6 py-3.5">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -164,7 +165,7 @@ export function Dropdown({ trigger, items, align = 'right', width = 'w-52', head
         {trigger}
       </div>
       {open && (
-        <div className={cn('absolute z-40 mt-1.5 rounded-xl border border-ink-200 bg-white p-1 shadow-[var(--shadow-pop)] animate-[var(--animate-fade-in)]', width, align === 'right' ? 'right-0' : 'left-0')} role="menu">
+        <div className={cn('vp-scroll absolute z-40 mt-1.5 max-h-[min(24rem,calc(100dvh-6rem))] overflow-y-auto overscroll-contain rounded-xl border border-ink-200 bg-white p-1 shadow-[var(--shadow-pop)] animate-[var(--animate-fade-in)]', width, align === 'right' ? 'right-0' : 'left-0')} role="menu">
           {header && <div className="border-b border-ink-100 px-3 py-2">{header}</div>}
           {items.map((it, i) =>
             it.divider ? (

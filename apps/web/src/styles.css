@@ -102,6 +102,11 @@
   .vp-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
   .vp-scroll::-webkit-scrollbar-thumb { background: rgb(154 161 185 / 0.45); border-radius: 999px; }
   .vp-scroll::-webkit-scrollbar-track { background: transparent; }
+  /* Popup body: always-visible, slightly stronger scrollbar; gutter reserved so content doesn't shift. */
+  .vp-modal-body { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: rgb(124 58 237 / 0.45) transparent; }
+  .vp-modal-body::-webkit-scrollbar-thumb { background: rgb(124 58 237 / 0.4); }
+  .vp-modal-body::-webkit-scrollbar-thumb:hover { background: rgb(124 58 237 / 0.65); }
+  .vp-modal-body::-webkit-scrollbar-track { background: rgb(154 161 185 / 0.12); border-radius: 999px; margin: 6px 0; }
   .vp-gradient-text { background: linear-gradient(100deg, #c084fc 0%, #a855f7 35%, #7c3aed 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .vp-hero-bg {
     background:

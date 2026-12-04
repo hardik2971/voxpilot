@@ -1,4 +1,4 @@
-import { BatteryFull, CalendarCheck, Flame, House, Megaphone, MoreHorizontal, PhoneCall, Signal, Smartphone, Target, Users, Wifi, Zap } from 'lucide-react';
+import { BatteryFull, CalendarCheck, Flame, House, Megaphone, MoreHorizontal, PhoneCall, Signal, Target, Users, Wifi, Zap } from 'lucide-react';
 
 /**
  * VoxPilot mobile app (Flutter) dashboard, rebuilt in HTML/CSS so the site and app look the same.
@@ -121,9 +121,6 @@ export function HeroPhone() {
         <div className="origin-bottom-right scale-[0.56] sm:scale-[0.72] lg:scale-[0.8] xl:scale-[0.95]">
           <div className="relative motion-safe:animate-[var(--animate-float)]">
             <PhoneMockup />
-            <div className="absolute -left-[184px] bottom-9 hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-white/20 bg-ink-950/70 px-3 py-1.5 text-[11px] font-medium text-white shadow-[var(--shadow-glow)] backdrop-blur lg:flex">
-              <Smartphone size={12} className="text-brand-300" /> Now on iOS &amp; Android
-            </div>
           </div>
         </div>
       </div>

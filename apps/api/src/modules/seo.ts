@@ -12,7 +12,7 @@ const PRIVATE_PREFIXES = ['/app', '/admin', '/api', '/checkout'];
 const startedAt = new Date();
 
 const escapeXml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!);
-const escapeAttr = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+const escapeAttr = (s: string | null | undefined) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 /** Absolute site origin for canonical links, robots and the sitemap. */
 export function siteBaseUrl(s: PlatformSettings): string {
@@ -122,8 +122,17 @@ export function spaIndexHandler(webDist: string) {
       res.setHeader('cache-control', 'no-cache');
       res.type('html').send(htmlCache.html);
     } catch (err) {
-      logger.error({ err }, 'failed to render SPA shell; serving static index.html');
-      res.sendFile(file);
+      logger.error({ err, file }, 'failed to render SPA shell; serving static index.html');
+      // Send the raw template ourselves: res.sendFile refuses absolute paths that contain a hidden folder
+      // (e.g. ~/.voxpilot/...), and its 404 would surface as a generic 500.
+      try {
+        const raw = await fs.promises.readFile(file, 'utf8');
+        res.setHeader('cache-control', 'no-cache');
+        res.type('html').send(raw);
+      } catch (readErr) {
+        logger.error({ err: readErr, file }, 'SPA index.html is missing or unreadable — run `npm run build` on the server');
+        res.status(503).type('text/plain').send('VoxPilot web app is not built on this server (apps/web/dist/index.html missing).');
+      }
     }
   };
 }
