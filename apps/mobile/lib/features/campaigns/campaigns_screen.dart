@@ -11,17 +11,35 @@ import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/loaders.dart';
 import '../calls/calls_screen.dart';
+import 'campaign_create.dart';
 
 void openCampaign(BuildContext context, String id) => Navigator.of(context).push(MaterialPageRoute(builder: (_) => CampaignDetailScreen(id: id)));
 
-class CampaignsScreen extends StatelessWidget {
+class CampaignsScreen extends StatefulWidget {
   const CampaignsScreen({super.key});
+  @override
+  State<CampaignsScreen> createState() => _CampaignsScreenState();
+}
+
+class _CampaignsScreenState extends State<CampaignsScreen> {
+  final _list = GlobalKey<PagedListState<Map<String, dynamic>>>();
+
+  Future<void> _create() async {
+    final id = await Navigator.of(context).push<String>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => const CampaignCreateScreen()));
+    if (id == null || !mounted) return;
+    _list.currentState?.refresh();
+    openCampaign(context, id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final api = context.read<Session>().api;
+    final manage = context.read<Session>().can('campaigns.manage');
     return Scaffold(
       appBar: AppBar(title: const Text('Campaigns')),
+      floatingActionButton: manage ? FloatingActionButton.extended(onPressed: _create, icon: const Icon(Icons.add_rounded), label: const Text('New campaign')) : null,
       body: PagedList<Map<String, dynamic>>(
+        key: _list,
         searchHint: 'Search campaigns',
         filters: const [
           (value: null, label: 'All'),
@@ -32,7 +50,12 @@ class CampaignsScreen extends StatelessWidget {
           (value: 'draft', label: 'Drafts'),
         ],
         fetch: (page, q, f) async => Paged.from(await api.get('/campaigns', {'page': page, 'pageSize': 20, 'q': q, 'status': f}) as Map<String, dynamic>, (j) => j),
-        empty: const EmptyView(icon: Icons.campaign_rounded, title: 'No campaigns yet', message: 'Create campaigns on the website, then monitor and control them here.'),
+        empty: EmptyView(
+          icon: Icons.campaign_rounded,
+          title: 'No campaigns yet',
+          message: 'Pick an agent and who to call, and your AI starts dialing within your calling hours.',
+          action: manage ? FilledButton.icon(onPressed: _create, icon: const Icon(Icons.add_rounded), label: const Text('New campaign')) : null,
+        ),
         itemBuilder: (_, c, _, refresh) => CampaignTile(c, onChanged: refresh),
       ),
     );

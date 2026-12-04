@@ -8,6 +8,10 @@ import '../agents/agents_screen.dart';
 import '../analytics/analytics_screen.dart';
 import '../contacts/contacts_screen.dart';
 import '../messaging/messaging_screen.dart';
+import '../../core/web_links.dart';
+import '../forms/forms_screen.dart';
+import '../verification/verification_screen.dart';
+import '../voices/voices_screen.dart';
 import 'modules.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
@@ -29,6 +33,23 @@ final _groups = <(String, List<_Item>)>[
       _Item(Icons.smart_toy_rounded, 'AI Agents', 'Voice agents & test chat', VpColors.brand600, 'agents.view', () => const AgentsScreen()),
       _Item(Icons.menu_book_rounded, 'Knowledge', 'Documents agents answer from', Color(0xFF0E7490), 'knowledge.view', () => const KnowledgeScreen()),
       _Item(Icons.language_rounded, 'Website widget', 'Voice assistant on your site', Color(0xFF4F46E5), 'agents.view', () => const WidgetsScreen()),
+      _Item(Icons.graphic_eq_rounded, 'Voice library', 'Preview & assign voices', Color(0xFF9333EA), 'agents.view', () => const VoicesScreen()),
+      _Item(Icons.assignment_rounded, 'Forms', 'Answers captured on calls', Color(0xFF0891B2), 'forms.view', () => const FormsScreen()),
+      _Item(
+        Icons.account_tree_rounded,
+        'Flow builder',
+        'Visual call flows · website',
+        Color(0xFF0D9488),
+        'agents.view',
+        () => const WebOnlyScreen(
+          title: 'Flow builder',
+          icon: Icons.account_tree_rounded,
+          color: Color(0xFF0D9488),
+          path: '/app/flows',
+          message: 'Flows are built on a drag-and-drop canvas, which needs a bigger screen. Build and edit them on the website. Flow agents work in the app as usual.',
+          points: ['Test any flow agent from AI Agents here in the app', 'Publish changes from the agent screen', 'See every flow call in Calls'],
+        ),
+      ),
     ]
   ),
   (
@@ -51,6 +72,36 @@ final _groups = <(String, List<_Item>)>[
       _Item(Icons.dialpad_rounded, 'Phone numbers', 'Caller IDs & inbound', Color(0xFF0F766E), 'numbers.view', () => const NumbersScreen()),
       _Item(Icons.account_balance_wallet_rounded, 'Billing & credits', 'Plan, usage & ledger', Color(0xFFEA580C), 'billing.view', () => const BillingScreen()),
       _Item(Icons.badge_rounded, 'Team', 'Members & invitations', Color(0xFF7C3AED), 'members.view', () => const TeamScreen()),
+      _Item(Icons.verified_user_rounded, 'Verification', 'Business KYC & documents', Color(0xFF059669), 'numbers.view', () => const VerificationScreen()),
+      _Item(
+        Icons.power_rounded,
+        'Integrations',
+        'CRM, webhooks, API · website',
+        Color(0xFF2563EB),
+        'integrations.view',
+        () => const WebOnlyScreen(
+          title: 'Integrations',
+          icon: Icons.power_rounded,
+          color: Color(0xFF2563EB),
+          path: '/app/integrations',
+          message: 'Connecting other tools means signing in to them and copying keys, which is easier on a computer. Set integrations up on the website.',
+          points: ['Google Calendar & Sheets', 'Webhooks and workflows', 'API keys for the developer API'],
+        ),
+      ),
+      _Item(
+        Icons.settings_rounded,
+        'Workspace settings',
+        'Compliance, hours · website',
+        Color(0xFF475569),
+        'tenant.manage',
+        () => const WebOnlyScreen(
+          title: 'Workspace settings',
+          icon: Icons.settings_rounded,
+          color: Color(0xFF475569),
+          path: '/app/settings',
+          message: 'Workspace-wide settings such as company details, calling hours, compliance and storage are managed on the website. Your own profile and theme are under your name at the top of this menu.',
+        ),
+      ),
     ]
   ),
 ];
@@ -121,7 +172,7 @@ class MoreScreen extends StatelessWidget {
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: VpColors.red),
         ),
         const SizedBox(height: 14),
-        const Center(child: Text('VoxPilot for mobile · v1.0.0', style: TextStyle(color: VpColors.ink400, fontSize: 12))),
+        const Center(child: Text('VoxPilot for mobile · v1.0.2', style: TextStyle(color: VpColors.ink400, fontSize: 12))),
       ]),
     );
   }

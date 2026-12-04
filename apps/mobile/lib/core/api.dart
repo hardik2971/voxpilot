@@ -118,6 +118,43 @@ class ApiClient {
   Future<dynamic> put(String path, [Object? body]) => _send('PUT', path, body: body);
   Future<dynamic> delete(String path) => _send('DELETE', path);
 
+  /// Multipart upload of one file (field `file`) plus optional text fields. Retries once after a token refresh.
+  Future<dynamic> upload(String path, {required List<int> bytes, required String filename, Map<String, String> fields = const {}, bool retried = false}) async {
+    http.Response r;
+    try {
+      final req = http.MultipartRequest('POST', uri(path))
+        ..headers.addAll(_headers())
+        ..fields.addAll(fields)
+        ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename));
+      r = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 120)));
+    } on TimeoutException {
+      throw ApiException(0, 'timeout', 'The upload took too long. Check your connection and try again.');
+    } catch (e) {
+      if (e is ApiException) rethrow;
+      throw ApiException(0, 'network', 'Can’t reach VoxPilot. Check your internet connection.');
+    }
+    if (r.statusCode == 401 && !retried && _refreshCookie != null) {
+      final s = await refresh();
+      if (s != null) return upload(path, bytes: bytes, filename: filename, fields: fields, retried: true);
+      onSessionExpired?.call();
+    }
+    return _decode(r);
+  }
+
+  /// POST that returns raw bytes (e.g. synthesized audio). Returns null for 204 No Content.
+  Future<({List<int> bytes, String mimeType})?> postBytes(String path, Object body, {bool retried = false}) async {
+    final r = await _raw('POST', uri(path), body: body);
+    if (r.statusCode == 401 && !retried && _refreshCookie != null) {
+      final s = await refresh();
+      if (s != null) return postBytes(path, body, retried: true);
+      onSessionExpired?.call();
+    }
+    if (r.statusCode == 204) return null;
+    if (r.statusCode >= 200 && r.statusCode < 300) return (bytes: r.bodyBytes, mimeType: r.headers['content-type'] ?? 'audio/mpeg');
+    _decode(r); // throws the server's error
+    return null;
+  }
+
   /// Auth endpoints that set or use the refresh cookie.
   Future<Map<String, dynamic>> authCall(String path, [Object? body]) async {
     final r = await _raw('POST', uri(path), body: body ?? const {}, withCookie: true);

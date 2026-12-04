@@ -7,7 +7,7 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import 'illustrations.dart';
 
-/// Animated splash: logo pops in over a glowing voice-ripple while the saved session is restored.
+/// Animated splash: the round logo pops in inside a ring of moving voice bars while the saved session is restored.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
   @override
@@ -54,7 +54,7 @@ class _SplashScreenState extends State<SplashScreen> with TickerProviderStateMix
                   height: 220,
                   child: Stack(alignment: Alignment.center, children: [
                     CustomPaint(size: const Size(220, 220), painter: _SplashRipple(_loop.value, _intro.value)),
-                    Transform.scale(scale: logo.value, child: Transform.rotate(angle: (1 - logo.value) * -0.6, child: const LogoMark(size: 96))),
+                    Transform.scale(scale: logo.value, child: Transform.rotate(angle: (1 - logo.value) * -0.6, child: const LogoMark(size: 104, round: true))),
                   ]),
                 ),
                 const SizedBox(height: 8),
@@ -106,23 +106,12 @@ class _SplashRipple extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
-    for (var i = 0; i < 3; i++) {
-      final p = (t + i / 3) % 1.0;
-      canvas.drawCircle(
-        c,
-        52 + 60 * p,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5
-          ..color = VpColors.brand300.withValues(alpha: (1 - p) * 0.5 * intro),
-      );
-    }
     // radial voice bars around the logo
     const n = 36;
     for (var i = 0; i < n; i++) {
       final a = i / n * 2 * math.pi;
       final amp = (0.5 + 0.5 * math.sin(t * 2 * math.pi * 2 + i * 0.9)) * intro;
-      final r0 = 62.0, r1 = 62.0 + 6 + 16 * amp;
+      final r0 = 64.0, r1 = 64.0 + 6 + 16 * amp;
       canvas.drawLine(
         c + Offset(math.cos(a) * r0, math.sin(a) * r0),
         c + Offset(math.cos(a) * r1, math.sin(a) * r1),

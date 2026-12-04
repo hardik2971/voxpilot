@@ -8,6 +8,8 @@ import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/loaders.dart';
+import '../../core/web_links.dart';
+import '../knowledge/add_knowledge.dart';
 
 List<Map<String, dynamic>> _items(Object? r, [String key = 'items']) => r is Map ? ((r[key] as List?) ?? const []).cast<Map<String, dynamic>>() : const [];
 
@@ -25,6 +27,7 @@ class KnowledgeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final api = context.read<Session>().api;
+    final manage = context.read<Session>().can('knowledge.manage');
     return Scaffold(
       appBar: AppBar(title: const Text('Knowledge base')),
       body: Loader<Map<String, dynamic>>(
@@ -48,8 +51,17 @@ class KnowledgeScreen extends StatelessWidget {
                 ],
               ]),
             ),
-            const SizedBox(height: 6),
-            const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 12), child: Text('Upload documents and add websites on the web app. Agents answer only from ready sources.', style: TextStyle(color: VpColors.ink500, fontSize: 12.5))),
+            const SizedBox(height: 12),
+            if (manage)
+              FilledButton.icon(
+                onPressed: () async {
+                  if (await addKnowledge(context)) reload();
+                },
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('Add knowledge'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              ),
+            const Padding(padding: EdgeInsets.fromLTRB(4, 10, 4, 12), child: Text('Agents answer only from sources marked Ready. Pull down to refresh the status.', style: TextStyle(color: VpColors.ink500, fontSize: 12.5))),
             if (items.isEmpty) const EmptyView(icon: Icons.menu_book_rounded, title: 'No knowledge yet'),
             for (final (i, k) in items.indexed)
               Padding(
@@ -268,7 +280,16 @@ class BillingScreen extends StatelessWidget {
                 ]),
               ]),
             ),
-            const Padding(padding: EdgeInsets.fromLTRB(4, 12, 4, 0), child: Text('Buy credits and change plans on the website.', style: TextStyle(color: VpColors.ink500, fontSize: 12.5))),
+            if (context.read<Session>().can('billing.manage')) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () => openOnWeb(context, '/app/billing'),
+                icon: const Icon(Icons.add_card_rounded),
+                label: const Text('Buy credits or change plan'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+              ),
+              const Padding(padding: EdgeInsets.fromLTRB(4, 8, 4, 0), child: Text('Opens secure checkout on the VoxPilot website. Pull down here to refresh your balance afterwards.', style: TextStyle(color: VpColors.ink500, fontSize: 12))),
+            ],
             if (usage.isNotEmpty) ...[
               SectionTitle('Plan usage'),
               VpCard(

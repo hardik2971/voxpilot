@@ -163,22 +163,20 @@ class VoiceAgentArt extends StatelessWidget {
           bubble('Hi Olivia, this is Ava. Do you have two minutes?', b1),
           bubble('Sure — do you offer financing?', b2, me: true),
           bubble('Yes! \$0-down plans. Shall I book a consultation?', b3),
-        ]),
-      ),
-      Positioned(
-        right: -6,
-        bottom: -18,
-        child: Opacity(
-          opacity: _ease(_seg(t, 0.7, 0.8)) * fade,
-          child: _Glass(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(mainAxisSize: MainAxisSize.min, children: const [
-              Icon(Icons.auto_awesome_rounded, size: 15, color: Color(0xFFFDE68A)),
-              SizedBox(width: 6),
-              Text('Answered from knowledge base', style: TextStyle(color: Colors.white, fontSize: 11.5, fontWeight: FontWeight.w600)),
-            ]),
+          Opacity(
+            opacity: _ease(_seg(t, 0.7, 0.8)) * fade,
+            child: Container(
+              margin: const EdgeInsets.only(top: 2, bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(color: VpColors.brand50, borderRadius: BorderRadius.circular(99), border: Border.all(color: VpColors.brand100)),
+              child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(Icons.auto_awesome_rounded, size: 14, color: VpColors.brand600),
+                SizedBox(width: 6),
+                Flexible(child: Text('Answered from knowledge base', style: TextStyle(color: VpColors.brand700, fontSize: 11.5, fontWeight: FontWeight.w600))),
+              ]),
+            ),
           ),
-        ),
+        ]),
       ),
     ]);
   }
@@ -192,9 +190,11 @@ class CampaignArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, box) {
-      final size = math.min(box.maxWidth, box.maxHeight);
+      const chipH = 44.0, gap = 22.0;
+      final size = math.min(box.maxWidth, box.maxHeight - chipH - gap);
       final r = size * 0.36;
-      return SizedBox(
+      return Column(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(
         width: size,
         height: size,
         child: Stack(alignment: Alignment.center, children: [
@@ -210,8 +210,11 @@ class CampaignArt extends StatelessWidget {
           ),
           child: Transform.rotate(angle: math.sin(t * math.pi * 12) * 0.12, child: const Icon(Icons.campaign_rounded, size: 42, color: VpColors.brand700)),
         ),
-        Positioned(
-          bottom: 0,
+      ]),
+        ),
+        const SizedBox(height: gap),
+        SizedBox(
+          height: chipH,
           child: _Glass(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -227,8 +230,7 @@ class CampaignArt extends StatelessWidget {
             ]),
           ),
         ),
-      ]),
-      );
+      ]);
     });
   }
 
@@ -535,14 +537,17 @@ class _LineChartPainter extends CustomPainter {
 
 // ------------------------------------------------------------------ splash logo mark
 class LogoMark extends StatelessWidget {
-  const LogoMark({super.key, this.size = 84});
+  const LogoMark({super.key, this.size = 84, this.round = false});
   final double size;
+  /// Circle instead of the rounded square (used on the splash screen).
+  final bool round;
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(size * 0.3),
+          shape: round ? BoxShape.circle : BoxShape.rectangle,
+          borderRadius: round ? null : BorderRadius.circular(size * 0.3),
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFA78BFA), VpColors.brand600, VpColors.brand800]),
           boxShadow: [BoxShadow(color: VpColors.brand500.withValues(alpha: 0.55), blurRadius: size * 0.5, offset: Offset(0, size * 0.12))],
         ),

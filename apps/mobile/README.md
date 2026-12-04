@@ -10,17 +10,23 @@ Native Android and iOS app for workspace users. It uses the same REST API as the
   - Call detail with AI insights, transcript, knowledge sources used, recording player (1×/1.5×/2×) and timeline.
   - Live transcript during calls, and ending a live call.
 - **Leads & CRM:** pipeline by stage with hot/warm/cold filters, moving a lead between stages, appointments and follow-up tasks.
-- **Campaigns:** progress, live calls and latest results, plus start, pause, resume and cancel.
+- **Campaigns:**
+  - Progress, live calls and latest results, plus start, pause, resume and cancel.
+  - New campaign: agent, caller number, recipients (all, by tag or by lead stage), calling days and hours. Can be started right away or saved as a draft.
 - **More:**
   - AI Agents: list, detail, publish, and a test chat that uses the real agent runtime.
+  - Voice library: search and filter voices, hear a preview, and assign a voice to an agent.
+  - Forms: forms with submission counts, submissions by status, answers, and mark reviewed or archive.
   - Contacts: add, edit, notes, consent, Do-Not-Call.
   - WhatsApp: inbox and chat, respecting the 24h reply window.
   - Analytics.
-  - Knowledge base.
+  - Knowledge base: add a document (PDF, DOCX, TXT, MD), a single web page, a whole website crawl, or written text.
   - Website widgets: copy the embed snippet.
   - Phone numbers.
-  - Billing & credits.
+  - Billing & credits: balance and usage. "Buy credits or change plan" opens checkout on the website.
   - Team: invite members.
+  - Business verification (KYC): business details, address and contact. Documents can be uploaded from the camera, photos or files, and the verification submitted or re-opened for review.
+  - Flow builder, Integrations, Workspace settings: explained in the app, with an "Open on website" button. These need a larger screen.
   - Notifications.
   - Profile: name, password, sign out everywhere, workspace switcher, light/dark/system theme.
 
