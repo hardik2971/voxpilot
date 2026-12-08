@@ -192,7 +192,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.email, AutofillHints.username],
                           textInputAction: TextInputAction.next,
-                          decoration: const InputDecoration(hintText: 'you@company.com', prefixIcon: Icon(Icons.mail_outline_rounded)),
+                          decoration: const InputDecoration(hintText: 'you@example.com', prefixIcon: Icon(Icons.mail_outline_rounded)),
                           validator: (v) => (v == null || !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())) ? 'Enter a valid email address' : null,
                         ),
                         const SizedBox(height: 16),
@@ -376,7 +376,7 @@ class _ForgotSheetState extends State<_ForgotSheet> {
           ),
           const SizedBox(height: 18),
           if (!_sent) ...[
-            TextField(controller: widget.controller, keyboardType: TextInputType.emailAddress, autofocus: true, decoration: const InputDecoration(hintText: 'you@company.com', prefixIcon: Icon(Icons.mail_outline_rounded))),
+            TextField(controller: widget.controller, keyboardType: TextInputType.emailAddress, autofocus: true, decoration: const InputDecoration(hintText: 'you@example.com', prefixIcon: Icon(Icons.mail_outline_rounded))),
             const SizedBox(height: 16),
             FilledButton(onPressed: _busy ? null : _send, child: _busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white)) : const Text('Send reset link')),
           ] else

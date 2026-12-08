@@ -104,10 +104,10 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('sched-a@test.local', 'Sched Alpha');
-  B = await register('sched-b@test.local', 'Sched Beta');
-  G = await register('sched-g@test.local', 'Sched Google');
-  SB = await register('sched-s@test.local', 'Sched Sandbox');
+  A = await register('sched-a@example.com', 'Sched Alpha');
+  B = await register('sched-b@example.com', 'Sched Beta');
+  G = await register('sched-g@example.com', 'Sched Google');
+  SB = await register('sched-s@example.com', 'Sched Sandbox');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   if (scale) await db.update(s.tenants).set({ planId: scale.id }).where(inArray(s.tenants.id, [A.tenantId, B.tenantId]));
   await db.insert(s.integrationConnections).values({

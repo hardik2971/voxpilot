@@ -51,12 +51,12 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('roles-owner-a@test.local', 'Roles Alpha');
-  B = await register('roles-owner-b@test.local', 'Roles Beta');
+  A = await register('roles-owner-a@example.com', 'Roles Alpha');
+  B = await register('roles-owner-b@example.com', 'Roles Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, A.tenantId));
   await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, B.tenantId));
-  A.memberId = await memberIdOf(A, 'roles-owner-a@test.local');
+  A.memberId = await memberIdOf(A, 'roles-owner-a@example.com');
 });
 
 describe('permission catalog & built-in roles', () => {
@@ -129,7 +129,7 @@ describe('enforcement, overrides and immediate effect', () => {
   it('enforces custom role permissions on real routes and applies changes immediately', async () => {
     const role = await request(app).post(R).set(auth(A)).send({ name: 'Agent Tinkerer', permissions: ['dashboard.view', 'agents.view', 'agents.manage', 'contacts.view'] });
     expect(role.status).toBe(201);
-    const m = await join(A, 'tinkerer@test.local', { customRoleId: role.body.id });
+    const m = await join(A, 'tinkerer@example.com', { customRoleId: role.body.id });
     expect(m.session.tenant.role).toBe('custom');
     expect(m.session.tenant.roleName).toBe('Agent Tinkerer');
     expect(m.session.tenant.permissions).toEqual(['dashboard.view', 'agents.view', 'agents.manage', 'contacts.view']);
@@ -179,16 +179,16 @@ describe('enforcement, overrides and immediate effect', () => {
 
   it('accepts custom roles on invitations and lists them for the team page', async () => {
     const role = await request(app).post(R).set(auth(A)).send({ name: 'Invitee Role', permissions: ['dashboard.view'] });
-    const inv = await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'pending@test.local', customRoleId: role.body.id });
+    const inv = await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'pending@example.com', customRoleId: role.body.id });
     expect(inv.status).toBe(201);
     expect(inv.body).toMatchObject({ role: 'custom', customRoleId: role.body.id });
     const token = String(inv.body.inviteUrl).split('/invite/')[1];
     const lookup = await request(app).get(`/api/v1/auth/invitations/${token}`);
     expect(lookup.body).toMatchObject({ role: 'custom', roleName: 'Invitee Role' });
     const list = await request(app).get('/api/v1/tenants/current/members').set(auth(A));
-    expect(list.body.invitations.find((i: any) => i.email === 'pending@test.local')).toMatchObject({ customRoleName: 'Invitee Role' });
-    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'both@test.local', role: 'analyst', customRoleId: role.body.id })).status).toBe(400);
-    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'none@test.local' })).status).toBe(400);
+    expect(list.body.invitations.find((i: any) => i.email === 'pending@example.com')).toMatchObject({ customRoleName: 'Invitee Role' });
+    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'both@example.com', role: 'analyst', customRoleId: role.body.id })).status).toBe(400);
+    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'none@example.com' })).status).toBe(400);
   });
 });
 
@@ -196,8 +196,8 @@ describe('safety rules', () => {
   it('blocks privilege escalation and self-lockout for delegated role managers', async () => {
     const mgrRole = await request(app).post(R).set(auth(A)).send({ name: 'Role Manager', permissions: ['roles.manage', 'members.view', 'members.manage', 'contacts.view', 'dashboard.view'] });
     expect(mgrRole.status).toBe(201);
-    const mgr = await join(A, 'role-manager@test.local', { customRoleId: mgrRole.body.id });
-    const target = await join(A, 'target@test.local', { role: 'readonly' });
+    const mgr = await join(A, 'role-manager@example.com', { customRoleId: mgrRole.body.id });
+    const target = await join(A, 'target@example.com', { role: 'readonly' });
 
     // Can create a role within its own permissions, not beyond.
     const cv = await request(app).post(R).set(auth(mgr)).send({ name: 'Contact Viewer', permissions: ['contacts.view'] });
@@ -216,7 +216,7 @@ describe('safety rules', () => {
     // Cannot assign a more powerful role or invite into one.
     expect((await request(app).patch(`/api/v1/tenants/current/members/${target.memberId}`).set(auth(mgr)).send({ role: 'admin' })).status).toBe(403);
     expect((await request(app).patch(`/api/v1/tenants/current/members/${target.memberId}`).set(auth(mgr)).send({ role: 'owner' })).status).toBe(403);
-    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(mgr)).send({ email: 'x@test.local', role: 'campaign_manager' })).status).toBe(403);
+    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(mgr)).send({ email: 'x@example.com', role: 'campaign_manager' })).status).toBe(403);
     // ...nor delegate role management to itself beyond what it has, nor touch the owner.
     expect((await request(app).put(`/api/v1/tenants/current/members/${A.memberId}/permissions`).set(auth(mgr)).send({ revokes: ['contacts.view'] })).status).toBe(400);
 
@@ -232,7 +232,7 @@ describe('safety rules', () => {
     expect((await request(app).get(R).set(auth(mgr))).body.canManage).toBe(true);
 
     // Built-in admins do not hold roles.manage.
-    const admin = await join(A, 'plain-admin@test.local', { role: 'admin' });
+    const admin = await join(A, 'plain-admin@example.com', { role: 'admin' });
     expect((await request(app).post(R).set(auth(admin)).send({ name: 'By admin', permissions: [] })).status).toBe(403);
     expect((await request(app).get(R).set(auth(admin))).status).toBe(200);
     // Owner can delegate roles.manage via an override.
@@ -246,12 +246,12 @@ describe('safety rules', () => {
     const r = await request(app).get(R).set(auth(A));
     const custom = r.body.custom[0];
     expect((await request(app).patch(`/api/v1/tenants/current/members/${A.memberId}`).set(auth(A)).send({ customRoleId: custom.id })).status).toBe(400);
-    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'own@test.local', role: 'owner' })).status).toBe(400);
+    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'own@example.com', role: 'owner' })).status).toBe(400);
   });
 
   it('requires reassignment before deleting a role in use', async () => {
     const role = await request(app).post(R).set(auth(A)).send({ name: 'Temp Role', permissions: ['dashboard.view', 'contacts.view'] });
-    const m = await join(A, 'temp-holder@test.local', { customRoleId: role.body.id });
+    const m = await join(A, 'temp-holder@example.com', { customRoleId: role.body.id });
     expect((await request(app).get(R).set(auth(A))).body.custom.find((c: any) => c.id === role.body.id).memberCount).toBe(1);
     const blocked = await request(app).delete(`${R}/${role.body.id}`).set(auth(A));
     expect(blocked.status).toBe(409);
@@ -275,11 +275,11 @@ describe('tenant isolation & API keys', () => {
     expect((await request(app).get(`${R}/${roleA.body.id}`).set(auth(B))).status).toBe(404);
     expect((await request(app).patch(`${R}/${roleA.body.id}`).set(auth(B)).send({ name: 'Hijack' })).status).toBe(404);
     expect((await request(app).delete(`${R}/${roleA.body.id}`).set(auth(B))).status).toBe(404);
-    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(B)).send({ email: 'cross@test.local', customRoleId: roleA.body.id })).status).toBe(404);
-    const bMember = await join(B, 'beta-member@test.local', { role: 'analyst' });
+    expect((await request(app).post('/api/v1/tenants/current/invitations').set(auth(B)).send({ email: 'cross@example.com', customRoleId: roleA.body.id })).status).toBe(404);
+    const bMember = await join(B, 'beta-member@example.com', { role: 'analyst' });
     expect((await request(app).patch(`/api/v1/tenants/current/members/${bMember.memberId}`).set(auth(B)).send({ customRoleId: roleA.body.id })).status).toBe(404);
     // B cannot read A's members' overrides either.
-    const aMember = await memberIdOf(A, 'tinkerer@test.local');
+    const aMember = await memberIdOf(A, 'tinkerer@example.com');
     expect((await request(app).get(`/api/v1/tenants/current/members/${aMember}/permissions`).set(auth(B))).status).toBe(404);
     // Same role name is fine in another workspace.
     expect((await request(app).post(R).set(auth(B)).send({ name: 'Alpha Only', permissions: [] })).status).toBe(201);
@@ -298,7 +298,7 @@ describe('tenant isolation & API keys', () => {
 
 describe('demo seeder', () => {
   it('creates the Appointment Setter role, a custom-role invitation and a member override', async () => {
-    const lena = await join(B, 'seed-lena@test.local', { role: 'analyst' });
+    const lena = await join(B, 'seed-lena@example.com', { role: 'analyst' });
     const [owner] = await db.select().from(s.users).where(eq(s.users.id, B.userId));
     const [lenaUser] = await db.select().from(s.users).where(eq(s.users.id, lena.userId));
     await seedRolesDemo({ tenantId: B.tenantId, owner: owner!, team: [owner!, owner!, lenaUser!], ago: (d: number) => new Date(Date.now() - d * 86_400_000) } as any);

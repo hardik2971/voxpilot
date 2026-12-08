@@ -62,8 +62,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('widget-a@test.local', 'Widget Alpha');
-  B = await register('widget-b@test.local', 'Widget Beta');
+  A = await register('widget-a@example.com', 'Widget Alpha');
+  B = await register('widget-b@example.com', 'Widget Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   if (scale) await db.update(s.tenants).set({ planId: scale.id }).where(eq(s.tenants.id, A.tenantId));
   await grantCredits(A.tenantId, 1000, { description: 'test credits', idempotencyKey: 'widget-test-credits' });

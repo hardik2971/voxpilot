@@ -61,8 +61,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('reports-a@test.local', 'Reports Alpha — Solar & Co');
-  B = await register('reports-b@test.local', 'Reports Beta');
+  A = await register('reports-a@example.com', 'Reports Alpha — Solar & Co');
+  B = await register('reports-b@example.com', 'Reports Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   if (scale) await db.update(s.tenants).set({ planId: scale.id }).where(eq(s.tenants.id, A.tenantId));
   const agent = await request(app).post('/api/v1/agents').set(auth(A)).send({ name: 'Ava', direction: 'outbound', config: { greeting: 'Hi', systemPrompt: 'Be helpful.' } });
@@ -181,10 +181,10 @@ describe('PDF reports', () => {
     expect((await request(app).get('/api/v1/reports/analytics.pdf')).status).toBe(401);
     expect((await request(app).get(`/api/v1/reports/calls/${callId}.pdf`).set(auth(B))).status).toBe(404);
     expect((await request(app).get(`/api/v1/reports/campaigns/${campaignId}.pdf`).set(auth(B))).status).toBe(404);
-    const billing = await member(A, 'billing-rep@test.local', 'billing_manager');
+    const billing = await member(A, 'billing-rep@example.com', 'billing_manager');
     expect((await request(app).get('/api/v1/reports/analytics.pdf').set(auth(billing))).status).toBe(403);
     expect((await request(app).get(`/api/v1/reports/campaigns/${campaignId}.pdf`).set(auth(billing))).status).toBe(403);
-    const readonly = await member(A, 'readonly-rep@test.local', 'readonly');
+    const readonly = await member(A, 'readonly-rep@example.com', 'readonly');
     // Read-only users see analytics but not call transcripts.
     expect((await request(app).get('/api/v1/reports/analytics.pdf').set(auth(readonly))).status).toBe(200);
     expect((await request(app).get(`/api/v1/reports/calls/${callId}.pdf`).set(auth(readonly))).status).toBe(403);

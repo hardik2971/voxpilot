@@ -247,8 +247,8 @@ describe('S3-compatible storage', () => {
   });
 
   it('lets a workspace bring its own bucket (encrypted keys, SSRF-guarded endpoint, test connection)', async () => {
-    const T = await register('bucket-owner@test.local', 'Bucket Co');
-    const O = await register('other-owner@test.local', 'Other Co');
+    const T = await register('bucket-owner@example.com', 'Bucket Co');
+    const O = await register('other-owner@example.com', 'Other Co');
     const base = { enabled: true, provider: 'minio', endpoint: s3Base, region: 'us-east-1', bucket: 'tenant-bucket', forcePathStyle: true };
     // Endpoints on private / metadata addresses are refused.
     expect((await request(app).put('/api/v1/tenants/current/storage').set(auth(T)).send({ ...base, endpoint: 'http://169.254.169.254', accessKeyId: 'AKTENANT', secretAccessKey: 'tenant-secret' })).status).toBe(400);
@@ -337,7 +337,7 @@ describe('S3-compatible storage', () => {
 
   it('shows the active driver to the Super Admin only', async () => {
     const login = await request(app).post('/api/v1/auth/login').send({ email: process.env.SUPERADMIN_EMAIL ?? 'superadmin@voxpilot.test', password: process.env.SUPERADMIN_PASSWORD ?? 'SuperAdmin@123' });
-    const T = await register('not-admin@test.local', 'Not Admin');
+    const T = await register('not-admin@example.com', 'Not Admin');
     expect((await request(app).get('/api/v1/admin/storage').set(auth(T))).status).toBe(403);
     if (login.status !== 200) return; // base data may not create a super admin in every environment
     const r = await request(app).get('/api/v1/admin/storage').set({ authorization: `Bearer ${login.body.accessToken}` });
@@ -362,7 +362,7 @@ const pathOf = (u: string) => new URL(u).pathname;
 describe('website crawl', () => {
   let W: Ctx;
   beforeAll(async () => {
-    W = await register('crawl-owner@test.local', 'Crawl Co');
+    W = await register('crawl-owner@example.com', 'Crawl Co');
     const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
     await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, W.tenantId));
   });
@@ -475,7 +475,7 @@ describe('website crawl', () => {
     // Retrieval finds crawled content; other tenants cannot see the page list.
     const search = await request(app).post('/api/v1/knowledge/search').set(auth(W)).send({ query: 'refunds and returns', sourceIds: [created.body.id] });
     expect(search.body.items.length).toBeGreaterThan(0);
-    const other = await register('crawl-other@test.local', 'Crawl Other');
+    const other = await register('crawl-other@example.com', 'Crawl Other');
     expect((await request(app).get(`/api/v1/knowledge/sources/${created.body.id}/pages`).set(auth(other))).status).toBe(404);
     const [row] = await db.select().from(s.knowledgeSources).where(and(eq(s.knowledgeSources.id, created.body.id), eq(s.knowledgeSources.tenantId, W.tenantId)));
     expect(row!.chunkCount).toBeGreaterThan(0);

@@ -6,7 +6,7 @@ Multi-tenant SaaS for building AI voice agents, running compliant inbound/outbou
 
 **v1.1** adds Flow and Incoming agents with a visual flow builder, OpenAI Realtime and ElevenLabs Conversational AI engines, Plivo/SIP/OpenAI SIP telephony, an embeddable website voice widget, forms, Google Calendar & Sheets sync, WhatsApp messaging, business verification (KYC) with Twilio regulatory bundles, a hardened REST API with Swagger playground, Super Admin plugins/branding/SEO/languages/banned words, call keywords and PDF reports.
 
-Built to `VoxPilot_Development_Ready_Specification.md`. Full user/operator guide: **[`VoxPilot-documentations/index.html`](VoxPilot-documentations/index.html)**.
+Full user/operator guide: **[`VoxPilot-documentations/index.html`](VoxPilot-documentations/index.html)** (open it in any browser, no internet needed).
 
 ## Quick start (no database or API keys required)
 
@@ -24,14 +24,14 @@ npm run dev          # API http://localhost:4000 · Web http://localhost:5173
 | Team: admin / campaign manager / analyst | `maya.chen@` / `raj.patel@` / `lena.fischer@voxpilot.test` | `Demo@1234` |
 | Super Admin | `superadmin@voxpilot.test` | `SuperAdmin@123` |
 
-The login page has one-click demo buttons (hidden in production). Without Twilio/ElevenLabs/OpenAI keys the platform runs on built-in fallbacks — **call simulator**, **demo voice catalog**, **offline reasoning + local embeddings** and a **sandbox payment gateway** — so every feature is usable end to end. The *Website Leads — Fast Follow-up* campaign dials live (simulated) as soon as the server starts, inside its 07:00–22:00 calling window.
+Set `DEMO_MODE=true` in `.env` to show one-click demo login buttons on the sign-in page (off by default; the Super Admin button never appears in production). Without Twilio/ElevenLabs/OpenAI keys the platform runs on built-in fallbacks — **call simulator**, **demo voice catalog**, **offline reasoning + local embeddings** and a **sandbox payment gateway** — so every feature is usable end to end. The *Website Leads — Fast Follow-up* campaign dials live (simulated) as soon as the server starts, inside its 07:00–22:00 calling window.
 
 ## Stack
 
 | Layer | Technology |
 | --- | --- |
 | Web | React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query, Recharts |
-| API | Node.js 20+, Express 5, TypeScript, Zod, Pino |
+| API | Node.js 22 LTS, Express 5, TypeScript, Zod, Pino |
 | Data | PostgreSQL 14+ with pgvector via Drizzle ORM (embedded PGlite for local/demo) |
 | Jobs | Durable PostgreSQL job queue (`FOR UPDATE SKIP LOCKED`, backoff, dead-letter, dedupe keys) |
 | Providers | Twilio (+ optional Plivo), ElevenLabs (+ key pool), OpenAI, Stripe · PayPal · Razorpay — all behind adapters |
@@ -57,7 +57,7 @@ brand             logo set (SVG + PNG), app icon, social card
 | `npm run build` / `npm start` | Production build; API serves the web app when `SERVE_WEB=true` |
 | `npm run start:worker` | Separate worker process (PostgreSQL deployments) |
 | `npm run db:migrate` · `db:seed` · `db:reset` | Schema, demo data (`-- --force` rebuilds), wipe (dev only) |
-| `npm test` | 279 unit + integration tests (tenant isolation, RBAC, ledger idempotency, webhook forgery/replay, SSRF, campaign E2E…) |
+| `npm test` | 281 unit + integration tests (tenant isolation, RBAC, ledger idempotency, webhook forgery/replay, SSRF, campaign E2E…) |
 | `npm run typecheck` | Strict TypeScript across all packages |
 | `node scripts/e2e-smoke.mjs` | Headless-Chrome smoke test of 74 screens and endpoints (+ screenshots, `--mobile`) |
 | `npm run brand` | Re-render logo PNGs / social card from SVG |

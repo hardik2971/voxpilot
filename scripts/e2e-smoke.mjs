@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { findChrome } from './find-chrome.mjs';
 
 const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -18,7 +19,7 @@ const OUT = path.resolve(arg('out', './e2e-output'));
 const MOBILE = process.argv.includes('--mobile');
 fs.mkdirSync(OUT, { recursive: true });
 
-const CHROME = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && fs.existsSync(p));
+const CHROME = findChrome();
 if (!CHROME) {
   console.error('No Chrome/Edge found. Set CHROME_PATH.');
   process.exit(1);

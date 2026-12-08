@@ -287,7 +287,7 @@ function InviteModal({ open, onClose, onDone }: { open: boolean; onClose: () => 
           }}
         >
           <Field label="Email address" required htmlFor="invite-email">
-            <Input id="invite-email" type="email" autoFocus placeholder="teammate@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Input id="invite-email" type="email" autoFocus placeholder="teammate@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
           </Field>
           <div>
             <span className="mb-1.5 block text-[13px] font-medium text-ink-700">Role</span>

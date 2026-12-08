@@ -68,8 +68,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('owner-a@test.local', 'Tenant Alpha');
-  B = await register('owner-b@test.local', 'Tenant Beta');
+  A = await register('owner-a@example.com', 'Tenant Alpha');
+  B = await register('owner-b@example.com', 'Tenant Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, A.tenantId));
 });
@@ -80,15 +80,15 @@ afterAll(async () => {
 
 describe('authentication & sessions', () => {
   it('rejects bad credentials without revealing account existence', async () => {
-    const r1 = await request(app).post('/api/v1/auth/login').send({ email: 'owner-a@test.local', password: 'wrong' });
-    const r2 = await request(app).post('/api/v1/auth/login').send({ email: 'nobody@test.local', password: 'wrong' });
+    const r1 = await request(app).post('/api/v1/auth/login').send({ email: 'owner-a@example.com', password: 'wrong' });
+    const r2 = await request(app).post('/api/v1/auth/login').send({ email: 'nobody@example.com', password: 'wrong' });
     expect(r1.status).toBe(401);
     expect(r2.status).toBe(401);
     expect(r1.body.error.message).toBe(r2.body.error.message);
   });
 
   it('rotates refresh tokens and detects reuse', async () => {
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'owner-a@test.local', password: PW });
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'owner-a@example.com', password: PW });
     const cookie = login.headers['set-cookie']![0]!.split(';')[0]!;
     const r1 = await request(app).post('/api/v1/auth/refresh').set('cookie', cookie).set('x-requested-with', 'voxpilot');
     expect(r1.status).toBe(200);
@@ -138,7 +138,7 @@ describe('tenant isolation (IDOR)', () => {
 
 describe('RBAC & API keys', () => {
   it('enforces role permissions server-side', async () => {
-    const inv = await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'analyst@test.local', role: 'analyst' });
+    const inv = await request(app).post('/api/v1/tenants/current/invitations').set(auth(A)).send({ email: 'analyst@example.com', role: 'analyst' });
     expect(inv.status).toBe(201);
     const token = String(inv.body.inviteUrl).split('/invite/')[1];
     const accept = await request(app).post('/api/v1/auth/invitations/accept').send({ token, name: 'Ana Lyst', password: PW });

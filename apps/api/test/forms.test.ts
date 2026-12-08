@@ -49,8 +49,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('forms-a@test.local', 'Forms Alpha');
-  B = await register('forms-b@test.local', 'Forms Beta');
+  A = await register('forms-a@example.com', 'Forms Alpha');
+  B = await register('forms-b@example.com', 'Forms Beta');
   const c = await request(app).post('/api/v1/contacts').set(auth(A)).send({ firstName: 'Rita', lastName: 'Okafor', phone: '+14155550123', consentStatus: 'granted' });
   expect(c.status).toBe(201);
   contactId = c.body.id;
@@ -258,7 +258,7 @@ describe('filling forms from calls', () => {
 describe('demo seed', () => {
   it('seeds three forms, submissions and a sandbox Google connection', async () => {
     const { seedFormsGoogleDemo } = await import('../src/db/seed/feature-forms-google');
-    const C = await register('forms-seed@test.local', 'Seed Gamma');
+    const C = await register('forms-seed@example.com', 'Seed Gamma');
     const [owner] = await db.select().from(s.users).where(eq(s.users.id, C.userId));
     const [agent] = await db.insert(s.agents).values({ tenantId: C.tenantId, name: 'Leo', agentType: 'incoming' }).returning();
     const people = [];

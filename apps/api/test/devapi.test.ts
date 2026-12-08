@@ -51,8 +51,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('dev-owner-a@test.local', 'Dev Alpha');
-  B = await register('dev-owner-b@test.local', 'Dev Beta');
+  A = await register('dev-owner-a@example.com', 'Dev Alpha');
+  B = await register('dev-owner-b@example.com', 'Dev Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   for (const t of [A, B]) await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, t.tenantId));
   const ks = await knowledgeSource(A, 'Pricing FAQ');
@@ -244,7 +244,7 @@ describe('bulk contact import', () => {
   it('applies the plan contact limit to new rows only', async () => {
     const [starter] = await db.select().from(s.plans).limit(1);
     const [tiny] = await db.insert(s.plans).values({ name: 'Tiny', slug: 'tiny-devapi', limits: { ...(starter!.limits as Record<string, number>), contacts: 2 } }).returning();
-    const C = await register('dev-owner-c@test.local', 'Dev Gamma');
+    const C = await register('dev-owner-c@example.com', 'Dev Gamma');
     await db.update(s.tenants).set({ planId: tiny!.id }).where(eq(s.tenants.id, C.tenantId));
     const key = await makeKey(C, ['contacts:write']);
     const r = await request(app).post('/api/v1/contacts/batch').set(auth(key)).send({ contacts: [{ phone: '+14155550301' }, { phone: '+14155550302' }, { phone: '+14155550303' }] });

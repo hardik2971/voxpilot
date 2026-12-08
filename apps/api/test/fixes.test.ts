@@ -25,7 +25,7 @@ beforeAll(async () => {
   app = createApp();
   const res = await request(app)
     .post('/api/v1/auth/register')
-    .send({ name: 'Fix Owner', email: 'fixes-owner@test.local', password: 'Str0ngPassw0rd!', companyName: 'Fixes Co', acceptTerms: true, country: 'US', timezone: 'UTC' });
+    .send({ name: 'Fix Owner', email: 'fixes-owner@example.com', password: 'Str0ngPassw0rd!', companyName: 'Fixes Co', acceptTerms: true, country: 'US', timezone: 'UTC' });
   expect(res.status).toBe(201);
   token = res.body.accessToken;
   tenantId = res.body.tenant.id;

@@ -67,7 +67,7 @@ export default function Login() {
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Callout tone="red">{error}</Callout>}
         <Field label={t('auth.login.email')} htmlFor="email">
-          <Input id="email" type="email" autoComplete="email" icon={Mail} placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input id="email" type="email" autoComplete="email" icon={Mail} placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </Field>
         <Field
           label={

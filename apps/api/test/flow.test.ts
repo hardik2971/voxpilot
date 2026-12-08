@@ -36,8 +36,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('flow-a@test.local', 'Flow Alpha');
-  B = await register('flow-b@test.local', 'Flow Beta');
+  A = await register('flow-a@example.com', 'Flow Alpha');
+  B = await register('flow-b@example.com', 'Flow Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, A.tenantId));
   await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, B.tenantId));
@@ -432,7 +432,7 @@ describe('agent management', () => {
   });
 
   it('seeds the Nova flow and Iris front-desk demo', async () => {
-    const C = await register('flow-seed@test.local', 'Seed Solar');
+    const C = await register('flow-seed@example.com', 'Seed Solar');
     const [owner] = await db.select().from(s.users).where(eq(s.users.id, C.userId));
     const contacts = [];
     for (let i = 0; i < 12; i++) {

@@ -14,7 +14,7 @@ void main() {
     test('names fall back to phone', () {
       expect(fullName({'firstName': 'Olivia', 'lastName': 'M.'}), 'Olivia M.');
       expect(fullName({'phone': '+14155550123'}), '+14155550123');
-      expect(initialsOf('Hardik Sanghani'), 'HS');
+      expect(initialsOf('Jane Doe'), 'JD');
       expect(humanize('appointment_booked'), 'Appointment booked');
     });
   });

@@ -1,15 +1,15 @@
 {
   "name": "voxpilot",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "private": true,
   "description": "VoxPilot — AI Voice Calling Agents, Lead Generation & CRM SaaS Platform",
+  "engines": {
+    "node": ">=22"
+  },
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
-  "engines": {
-    "node": ">=20.11"
-  },
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/bin.mjs concurrently -k -n api,web -c magenta,cyan \"npm run dev -w @voxpilot/api\" \"npm run dev -w @voxpilot/web\"",

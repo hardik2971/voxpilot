@@ -61,8 +61,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('api-owner-a@test.local', 'API Alpha');
-  B = await register('api-owner-b@test.local', 'API Beta');
+  A = await register('api-owner-a@example.com', 'API Alpha');
+  B = await register('api-owner-b@example.com', 'API Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, A.tenantId));
   await completeCompliance(A);

@@ -118,7 +118,7 @@ export default function Register() {
         {!workspaceOnly && (
           <>
             <Field label="Work email" error={errors.email} htmlFor="email">
-              <Input id="email" type="email" icon={Mail} autoComplete="email" placeholder="you@company.com" value={form.email} onChange={(e) => set('email')(e.target.value)} invalid={!!errors.email} />
+              <Input id="email" type="email" icon={Mail} autoComplete="email" placeholder="you@example.com" value={form.email} onChange={(e) => set('email')(e.target.value)} invalid={!!errors.email} />
             </Field>
             <Field label="Password" error={errors.password} htmlFor="password">
               <Input id="password" type="password" icon={Lock} autoComplete="new-password" placeholder="Create a strong password" value={form.password} onChange={(e) => set('password')(e.target.value)} invalid={!!errors.password} />

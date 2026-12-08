@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { findChrome } from './find-chrome.mjs';
 
 const arg = (k, d) => {
   const i = process.argv.indexOf(k);
@@ -19,7 +20,7 @@ const OUT = path.resolve(arg('--out', 'VoxPilot-documentations/videos'));
 const NAME = 'voxpilot-platform-owner-walkthrough.webm';
 const W = 1440;
 const H = 900;
-const CHROME = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
+const CHROME = findChrome();
 
 fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(OUT, '.rec-'));
@@ -216,7 +217,7 @@ scene('Customers', 'Workspace detail', 'Members, custom roles, usage, credit led
   if (await click(page.getByRole('button', { name: 'Status & plan' }), 1400)) await closeDialog();
 });
 
-scene('Customers', 'Platform users', 'All users across workspaces: last sign-in, two-factor status, workspaces they belong to, and platform roles (Super Admin or Support). Suspend or manage access.', async () => {
+scene('Customers', 'Platform users', 'All users across workspaces: last sign-in, workspaces they belong to, and platform roles (Super Admin or Support). Suspend or manage access.', async () => {
   await nav('Users', '/admin/users');
   await sleep(1200);
   if (await click(page.getByRole('button', { name: 'Manage' }), 1400)) await closeDialog();
@@ -299,7 +300,7 @@ scene('Governance', 'Announcements', 'Broadcast in-app announcements to all work
   if (await click(page.getByRole('button', { name: 'New announcement' }), 1600)) await closeDialog();
 });
 
-scene('Governance', 'Audit logs', 'Tamper-evident record of sensitive actions across the platform — logins, role and permission changes, credit adjustments, key rotations, support sessions — searchable and filterable.', async () => {
+scene('Governance', 'Audit logs', 'Append-only record of sensitive actions across the platform — logins, role and permission changes, credit adjustments, key rotations, support sessions — searchable and filterable.', async () => {
   await nav('Audit Logs', '/admin/audit');
   await sleep(1300);
   await smoothScroll(500, 2000);
@@ -357,7 +358,7 @@ await page.waitForLoadState('networkidle').catch(() => {});
 await sleep(600);
 await card(`<div class="logo">✦</div><h1>VoxPilot — Platform Owner Console</h1><p>A guided tour of every Super Admin module: customers, commerce, operations and governance.</p><ul>${modules}</ul>`, 6500);
 
-await caption('Sign in', 'Super Admin login', 'The platform owner signs in with a Super Admin account (two-factor authentication is supported). Customers use the same login page and land in their own workspace.', 0);
+await caption('Sign in', 'Super Admin login', 'The platform owner signs in with a Super Admin account. Customers use the same login page and land in their own workspace.', 0);
 await moveTo(720, 380);
 await click(page.locator('#email'), 300);
 await page.keyboard.type('superadmin@voxpilot.test', { delay: 45 });

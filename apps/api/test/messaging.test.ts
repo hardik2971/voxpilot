@@ -69,10 +69,10 @@ beforeAll(async () => {
     if (!r) throw new Error(`Unexpected fetch in test: ${url}`);
     return new Response(JSON.stringify(r.body), { status: r.status ?? 200, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  A = await register('wa-a@test.local', 'WA Alpha');
-  B = await register('wa-b@test.local', 'WA Beta');
-  C = await register('wa-c@test.local', 'WA Gamma');
-  D = await register('wa-d@test.local', 'WA Delta');
+  A = await register('wa-a@example.com', 'WA Alpha');
+  B = await register('wa-b@example.com', 'WA Beta');
+  C = await register('wa-c@example.com', 'WA Gamma');
+  D = await register('wa-d@example.com', 'WA Delta');
 });
 
 afterAll(() => {

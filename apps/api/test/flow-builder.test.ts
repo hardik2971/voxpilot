@@ -43,8 +43,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('builder-a@test.local', 'Builder Alpha');
-  B = await register('builder-b@test.local', 'Builder Beta');
+  A = await register('builder-a@example.com', 'Builder Alpha');
+  B = await register('builder-b@example.com', 'Builder Beta');
   const [scale] = await db.select().from(s.plans).where(eq(s.plans.slug, 'scale'));
   for (const t of [A, B]) await db.update(s.tenants).set({ planId: scale!.id }).where(eq(s.tenants.id, t.tenantId));
 });
@@ -468,7 +468,7 @@ describe('send email / send WhatsApp nodes', () => {
     const flow = {
       nodes: [
         node('start', 'start', { text: 'Hi.' }),
-        node('em', 'send_email', { to: 'Sales@Example.com, {{email}}', subject: 'Lead {{full_name}}\r\nBcc: evil@x.com', body: 'Name: {{full_name}}\nNote: <b>{{note}}</b>' }),
+        node('em', 'send_email', { to: 'Sales@Example.com, {{email}}', subject: 'Lead {{full_name}}\r\nBcc: evil@evil.example', body: 'Name: {{full_name}}\nNote: <b>{{note}}</b>' }),
         node('end', 'end', { text: 'Bye.' }),
       ],
       edges: [edge('start', 'em'), edge('em', 'end')],
@@ -483,7 +483,7 @@ describe('send email / send WhatsApp nodes', () => {
     expect(out.state.counters.emails).toBe(2);
     const rows = await db.select().from(s.emailOutbox).where(like(s.emailOutbox.subject, 'Lead Ana Lima%'));
     expect(rows.map((r) => r.to).sort()).toEqual(['caller@example.org', 'sales@example.com']);
-    expect(rows[0]!.subject).toBe('Lead Ana Lima Bcc: evil@x.com');
+    expect(rows[0]!.subject).toBe('Lead Ana Lima Bcc: evil@evil.example');
     expect(rows[0]!.body).toContain('Name: Ana Lima<br>');
     expect(rows[0]!.body).toContain('&lt;script&gt;x&lt;/script&gt;');
     expect(rows[0]!.body).not.toContain('<script>x</script>');

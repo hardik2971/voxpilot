@@ -107,8 +107,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('tel-a@test.local', 'Tel Alpha');
-  B = await register('tel-b@test.local', 'Tel Beta');
+  A = await register('tel-a@example.com', 'Tel Alpha');
+  B = await register('tel-b@example.com', 'Tel Beta');
 });
 
 afterAll(() => {

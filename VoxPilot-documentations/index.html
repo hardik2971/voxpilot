@@ -6,10 +6,9 @@
 <title>VoxPilot Documentation</title>
 <meta name="description" content="Installation, configuration and user guide for VoxPilot — AI Voice Calling Agents, Lead Generation & CRM SaaS Platform." />
 <link rel="icon" href="assets/brand/logo-mark.svg" type="image/svg+xml" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 <style>
+@font-face{font-family:'Inter';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-display:swap;font-weight:200 800;src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2')}
 :root{--primary:#6D28D9;--secondary:#A855F7;--light:#EDE9FE;--dark:#0B1020;--ink:#1c2140;--muted:#5b6280;--line:#e4e6ef;--bg:#ffffff;--soft:#f7f7fb;--code:#0f1428;--ok:#047857;--warn:#92400e}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
@@ -20,7 +19,7 @@ h3{font-size:1.2rem;margin:2rem 0 .5rem}
 h4{font-size:1rem;margin:1.4rem 0 .4rem}
 a{color:var(--primary);text-decoration:none}a:hover{text-decoration:underline}
 p{margin:.6rem 0}
-code{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.86em;background:var(--light);color:#4c1d95;padding:.12em .38em;border-radius:6px;word-break:break-word}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.86em;background:var(--light);color:#4c1d95;padding:.12em .38em;border-radius:6px;word-break:break-word}
 .topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:16px;height:64px;padding:0 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar img{height:40px}
 .topbar .ver{margin-left:auto;font-size:12px;font-weight:600;color:var(--primary);background:var(--light);padding:4px 10px;border-radius:999px;white-space:nowrap}
@@ -55,7 +54,7 @@ th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);verti
 th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b6280}
 tr:last-child td{border-bottom:0}
 .pre{position:relative;margin:12px 0}
-pre{margin:0;background:var(--code);color:#e5e7f5;border-radius:14px;padding:16px 18px;overflow-x:auto;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
+pre{margin:0;background:var(--code);color:#e5e7f5;border-radius:14px;padding:16px 18px;overflow-x:auto;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
 pre code{background:none;color:inherit;padding:0;font-size:inherit}
 .copy{position:absolute;top:8px;right:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#e5e7f5;border-radius:8px;font:600 12px Inter,sans-serif;padding:4px 10px;cursor:pointer}
 .copy:hover{background:rgba(255,255,255,.16)}
@@ -90,7 +89,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
   <a href="#overview"><img src="assets/brand/logo-horizontal-light.svg" alt="VoxPilot — AI Voice &amp; Lead Intelligence" /></a>
-  <span class="ver">Documentation · v1.0.0</span>
+  <span class="ver">Documentation · v1.4.0</span>
 </header>
 
 <div class="layout">
@@ -98,12 +97,15 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
   <div class="grp">Getting started</div>
   <a href="#overview">Overview</a>
   <a href="#architecture">Tech stack &amp; architecture</a>
-  <a href="#requirements">Requirements</a>
+  <a href="#requirements">Technical requirements</a>
+  <a href="#costs">Third-party services &amp; costs</a>
   <a href="#quick-start">Quick start</a>
   <a href="#demo-accounts">Demo accounts</a>
   <a href="#env">Environment variables</a>
   <a href="#deployment">Production deployment</a>
   <a href="#providers">Connecting providers</a>
+  <a href="#mobile-app">Mobile app (Android)</a>
+  <a href="#rebranding">Rebranding</a>
   <div class="grp">Workspace guide</div>
   <a href="#workspace-video">Video walkthrough</a>
   <a href="#dashboard">Dashboard</a>
@@ -135,6 +137,8 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
   <a href="#security">Security &amp; compliance</a>
   <a href="#testing">Testing</a>
   <a href="#troubleshooting">Troubleshooting &amp; FAQ</a>
+  <a href="#credits">Credits &amp; licenses</a>
+  <a href="#ai-disclosure">Use of AI tools</a>
   <a href="#changelog">Changelog</a>
   <a href="#support">Support</a>
 </nav>
@@ -148,14 +152,23 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
     <p>VoxPilot is a multi-tenant SaaS for building AI voice agents that place and answer phone calls, qualify leads, book appointments and feed a built-in CRM — with campaigns, analytics, billing, webhooks and a full Super Admin console.</p>
     <div class="pills"><span>AI voice agents</span><span>Bulk &amp; inbound calling</span><span>Knowledge base (RAG)</span><span>Lead scoring &amp; CRM</span><span>Credits &amp; subscriptions</span><span>Signed webhooks &amp; API</span><span>Flow builder</span><span>Realtime voice</span><span>Website widget</span><span>WhatsApp</span><span>Google Calendar &amp; Sheets</span></div>
   </div>
+  <div class="callout warn" style="font-size:16px;padding:16px 20px;margin-top:20px"><b>Platform scope — please read first.</b> VoxPilot is a <b>web SaaS platform</b> (marketing website, customer workspace app, Super Admin console, REST API and background worker) plus an optional <b>companion mobile app for Android only</b>. The mobile app is built with Flutter and tested on Android; <b>iOS is not included or supported</b>. Customers and admins can use every feature from any modern desktop or mobile browser.</div>
+  <h3>Package contents</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Folder in the download</th><th>What it contains</th></tr>
+    <tr><td><code>documentation/</code></td><td>This guide (open <code>index.html</code> in any browser — it works offline), screenshots, two walkthrough videos and <code>THIRD-PARTY-LICENSES.md</code>.</td></tr>
+    <tr><td><code>platform/</code></td><td>The web platform source code: <code>apps/api</code> (Node.js API + worker), <code>apps/web</code> (React web app), <code>packages/shared</code>, deployment kit (<code>infrastructure/</code>), brand kit (<code>brand/</code>), developer guides (<code>docs/</code>), <code>.env.example</code>. <b>All commands in this guide are run inside <code>platform/</code></b> unless a section says otherwise.</td></tr>
+    <tr><td><code>mobile_app/</code></td><td>Flutter source code of the Android companion app for workspace users (see <a href="#mobile-app">Mobile app (Android)</a>).</td></tr>
+  </table></div>
   <h3>What's included</h3>
   <div class="grid">
     <div class="card"><h4>Web app (React)</h4><p>Marketing site, auth flows, tenant workspace (23 screens incl. a visual flow builder) and Super Admin console (18 screens).</p></div>
     <div class="card"><h4>API &amp; worker (Node.js)</h4><p>Express + TypeScript REST API under <code>/api/v1</code>, durable job queue, campaign scheduler and provider adapters.</p></div>
     <div class="card"><h4>Database</h4><p>PostgreSQL + Drizzle ORM + pgvector (60 tables). Runs on embedded PGlite for zero-install demos.</p></div>
+    <div class="card"><h4>Android app (Flutter)</h4><p>Companion app for workspace users in <code>mobile_app/</code>: dashboard, calls, leads, campaigns, agents, contacts, WhatsApp and more. Android only.</p></div>
     <div class="card"><h4>Brand kit</h4><p>Logo set (SVG/PNG), app icon, favicon and social card in <code>brand/</code>.</p></div>
     <div class="card"><h4>Deployment kit</h4><p>Ubuntu script, PM2 config, Nginx config, Dockerfile and docker-compose.</p></div>
-    <div class="card"><h4>Tests &amp; docs</h4><p>279 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
+    <div class="card"><h4>Tests &amp; docs</h4><p>281 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
   </div>
   <figure><img src="assets/screens/public-landing.png" alt="VoxPilot marketing landing page" loading="lazy" /><figcaption>Public landing page (included, fully responsive).</figcaption></figure>
 </section>
@@ -166,7 +179,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
   <div class="table-wrap"><table>
     <tr><th>Layer</th><th>Technology</th></tr>
     <tr><td>Frontend</td><td>React 19, Vite, TypeScript, Tailwind CSS v4, TanStack Query, Recharts, lucide icons</td></tr>
-    <tr><td>Backend</td><td>Node.js 20+ / 22, Express 5, TypeScript, Zod validation, Pino structured logs</td></tr>
+    <tr><td>Backend</td><td>Node.js 22 LTS, Express 5, TypeScript, Zod validation, Pino structured logs</td></tr>
     <tr><td>Database</td><td>PostgreSQL 14+ with pgvector, Drizzle ORM + SQL migrations (<code>apps/api/drizzle</code>)</td></tr>
     <tr><td>Queue</td><td>Durable PostgreSQL-backed job queue (<code>FOR UPDATE SKIP LOCKED</code>, retries with backoff, dead-letter)</td></tr>
     <tr><td>Providers</td><td>Twilio (Plivo optional), ElevenLabs, OpenAI, Stripe / PayPal / Razorpay</td></tr>
@@ -189,12 +202,40 @@ Worker: campaign scheduler · call dispatcher · simulator · post-call processi
 
 <!-- ============================================================ REQUIREMENTS -->
 <section id="requirements">
-  <h2>Requirements</h2>
-  <div class="grid">
-    <div class="card"><h4>Local / demo</h4><p>Node.js 20.11+ (22 recommended), npm 10+. No database or Redis needed. Windows, macOS or Linux.</p></div>
-    <div class="card"><h4>Production</h4><p>Linux server (2 vCPU / 4 GB RAM+), PostgreSQL 14+ with the <code>vector</code> extension, Nginx + TLS, PM2 or Docker.</p></div>
-    <div class="card"><h4>Live calling</h4><p>Twilio account + phone number, public HTTPS URL for webhooks. Optional: ElevenLabs and OpenAI keys.</p></div>
-  </div>
+  <h2>Technical requirements</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Component</th><th>Requirement</th></tr>
+    <tr><td>Node.js</td><td><b>Node.js 22 LTS</b> (<code>"engines": { "node": "&gt;=22" }</code>) and npm 10 or newer</td></tr>
+    <tr><td>Operating system</td><td>Windows, macOS or Linux for local use; Ubuntu 22.04 / 24.04 LTS recommended for production (2 vCPU / 4 GB RAM or more)</td></tr>
+    <tr><td>Database</td><td>Local / demo: nothing to install (embedded PGlite). Production: <b>PostgreSQL 14+</b> with the <code>vector</code> (pgvector) extension</td></tr>
+    <tr><td>Web server</td><td>Nginx (or any reverse proxy) with HTTPS, PM2 or Docker — all included in the deployment kit</td></tr>
+    <tr><td>Browsers</td><td>Current Chrome, Edge, Firefox and Safari (desktop and mobile)</td></tr>
+    <tr><td>Live phone calls</td><td>A Twilio (or Plivo) account with a phone number and a public HTTPS domain for webhooks</td></tr>
+    <tr><td>Optional providers</td><td>ElevenLabs (voices), OpenAI (AI reasoning, embeddings, realtime voice), Stripe / PayPal / Razorpay (payments), SMTP (e-mail), Google Cloud OAuth (Calendar &amp; Sheets), WhatsApp (Meta Cloud API or Twilio), S3-compatible storage, Firebase Hosting (optional CDN)</td></tr>
+    <tr><td>Mobile app (Android)</td><td><b>Flutter 3.41 or newer</b> (stable channel), <b>Dart &gt;=3.11.1 &lt;4.0.0</b>, Android Studio with Android SDK 36, <b>JDK 17</b>; <code>compileSdk 36</code>, <code>targetSdk 36</code>, <code>minSdk 24</code> (Android 7.0+)</td></tr>
+  </table></div>
+  <div class="callout info">Without any provider keys the platform still runs completely: a call simulator, demo voice catalog, offline AI engine and sandbox payment gateway let you try every feature before you sign up with providers.</div>
+</section>
+
+<!-- ============================================================ COSTS -->
+<section id="costs">
+  <h2>Third-party services &amp; additional costs</h2>
+  <div class="callout warn"><b>Additional costs not covered by the purchase price.</b> VoxPilot connects to external services that you sign up for in your own name. Their usage is billed by the providers, not by the author, and is <b>not included in the purchase price</b>.</div>
+  <div class="table-wrap"><table>
+    <tr><th>Service</th><th>Used for</th><th>Cost</th></tr>
+    <tr><td>Twilio or Plivo</td><td>Phone numbers, inbound and outbound calls (Twilio also for regulatory bundles)</td><td>Per number per month + per call minute</td></tr>
+    <tr><td>ElevenLabs</td><td>Natural AI voices, voice cloning, Conversational AI engine</td><td>Subscription / per character or minute</td></tr>
+    <tr><td>OpenAI</td><td>AI reasoning, call summaries, embeddings, Realtime voice engine, OpenAI SIP</td><td>Per token / per audio minute</td></tr>
+    <tr><td>Stripe, PayPal, Razorpay</td><td>Collecting subscription and credit payments from your customers</td><td>Transaction fees</td></tr>
+    <tr><td>SMTP e-mail provider</td><td>Verification, password reset and notification e-mails</td><td>Depends on provider</td></tr>
+    <tr><td>Meta WhatsApp Cloud API or Twilio WhatsApp</td><td>WhatsApp messages and templates</td><td>Per conversation / message</td></tr>
+    <tr><td>Google Cloud</td><td>Google Calendar and Sheets sync (OAuth app)</td><td>Usually free within quotas</td></tr>
+    <tr><td>S3-compatible storage</td><td>Optional cloud storage for recordings and uploads</td><td>Per GB stored / transferred</td></tr>
+    <tr><td>Firebase (Blaze plan)</td><td>Optional: serving the web app from Firebase Hosting with the proxy Cloud Function</td><td>Pay-as-you-go</td></tr>
+    <tr><td>Server, domain, TLS</td><td>Hosting the platform (VPS or cloud), your domain name</td><td>Depends on provider (Let's Encrypt TLS is free)</td></tr>
+    <tr><td>Google Play developer account</td><td>Publishing the Android app</td><td>One-time registration fee</td></tr>
+  </table></div>
+  <p>Before enabling real calling, check each provider's pricing and the telemarketing rules of the countries you call (consent, calling hours, AI disclosure, do-not-call lists). VoxPilot gives you the tools (consent tracking, DNC lists, calling windows, AI disclosure), but legal compliance is the operator's responsibility.</p>
 </section>
 
 <!-- ============================================================ QUICK START -->
@@ -233,10 +274,10 @@ Worker: campaign scheduler · call dispatcher · simulator · post-call processi
     <tr><td>Team member</td><td><code>lena.fischer@voxpilot.test</code></td><td><code>Demo@1234</code></td><td>Analyst</td></tr>
     <tr><td>Platform operator</td><td><code>superadmin@voxpilot.test</code></td><td><code>SuperAdmin@123</code></td><td>Super Admin</td></tr>
   </table></div>
-  <p>The login page shows one-click <b>Workspace owner</b> and <b>Super Admin</b> demo buttons outside production. Five extra tenants (Northwind Realty, Apex Dental, …) populate the Super Admin views. All demo phone numbers use the fictional <code>555-01XX</code> range so no real person can ever be dialed.</p>
+  <p>These accounts are created by <code>npm run db:seed</code> on your own installation. Set <code>DEMO_MODE=true</code> in <code>.env</code> to show one-click <b>Workspace owner</b> (and, outside production, <b>Super Admin</b>) demo buttons on the sign-in page; they are off by default. Five extra tenants (Northwind Realty, Apex Dental, …) populate the Super Admin views. All demo phone numbers use the fictional <code>555-01XX</code> range so no real person can ever be dialed.</p>
   <div class="callout warn"><b>Production:</b> set <code>SEED_SUPERADMIN_EMAIL</code> / <code>SEED_SUPERADMIN_PASSWORD</code> before the first start, do not load demo data, and change every default password.</div>
   <div class="figs">
-    <figure><img src="assets/screens/public-login.png" alt="Login page" loading="lazy" /><figcaption>Login with demo shortcuts.</figcaption></figure>
+    <figure><img src="assets/screens/public-login.png" alt="Login page" loading="lazy" /><figcaption>Sign-in page with demo shortcuts (shown when <code>DEMO_MODE=true</code>).</figcaption></figure>
     <figure><img src="assets/screens/public-register.png" alt="Registration page" loading="lazy" /><figcaption>Self-serve registration creates a workspace with trial credits.</figcaption></figure>
   </div>
 </section>
@@ -282,7 +323,7 @@ pm2 restart all
 
 # later releases (backs up the database, builds, migrates, reloads):
 bash infrastructure/deployment/update-ubuntu.sh</code></pre></div>
-  <div class="callout warn">On first boot the API creates the default plans, credit packages and the first Super Admin from <code>SEED_SUPERADMIN_EMAIL</code>/<code>SEED_SUPERADMIN_PASSWORD</code>. In production it refuses the demo password <code>SuperAdmin@123</code>. Do <b>not</b> run <code>npm run db:seed</code> on a production server: it also loads the demo workspaces.</div>
+  <div class="callout warn">On first boot the API creates the default plans, credit packages and the first Super Admin from <code>SEED_SUPERADMIN_EMAIL</code>/<code>SEED_SUPERADMIN_PASSWORD</code>. In production it refuses the demo password <code>SuperAdmin@123</code>. Do <b>not</b> run <code>npm run db:seed</code> on a production server: it also loads the demo workspaces. For a public demo server use <code>npm run db:seed -w @voxpilot/api -- --workspace-only</code>, which only adds the demo workspace and never deletes anything.</div>
   <h3>Optional — website on Firebase Hosting</h3>
   <p>The Ubuntu server keeps running the API, database, worker and call engine. Firebase Hosting serves the web assets from its CDN and forwards every other request (API, pages, <code>robots.txt</code>, <code>widget.js</code>) to the server through the <code>voxpilotProxy</code> Cloud Function, so the browser sees one origin. Firebase forwards only the <code>__session</code> cookie, so the server names its cookies <code>__session</code> whenever <code>FIREBASE_PROXY_SECRET</code> is set; the same secret lets the server trust the visitor IP the proxy sends (rate limits and audit logs stay per visitor). Telephony, payment and WhatsApp webhooks always go straight to the server via <code>PUBLIC_WEBHOOK_BASE_URL</code>.</p>
   <div class="pre"><pre><code># server .env
@@ -352,6 +393,72 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d --build</code><
   </table></div>
   <div class="callout info">Payments are confirmed <b>only</b> by verified webhooks — never by the browser redirect. Event IDs are stored, so retries never grant credits twice. Gateways are offered only when configured and when they support the plan's currency.</div>
   <figure><img src="assets/screens/admin-providers.png" alt="Super Admin providers screen" loading="lazy" /><figcaption>Super Admin → Providers &amp; Keys: encrypted credentials, health checks, ElevenLabs key pool and webhook URLs.</figcaption></figure>
+</section>
+
+<!-- ============================================================ MOBILE APP -->
+<section id="mobile-app">
+  <h2>Mobile app (Android)</h2>
+  <div class="callout warn"><b>Android only.</b> The companion app in <code>mobile_app/</code> is built with Flutter and tested on Android. iOS is not included or supported.</div>
+  <p>The app is for <b>workspace users</b> (owners and team members). It signs in to <b>your</b> VoxPilot server with the same accounts and uses the same REST API (<code>/api/v1</code>) as the web app. Actions only appear when the user's role allows them, and the server enforces every permission again.</p>
+  <h3>Features</h3>
+  <ul>
+    <li>Animated splash, 4-step onboarding and sign-in with password reset (and one-tap demo login when the server has <code>DEMO_MODE=true</code>).</li>
+    <li><b>Home</b>: credits and plan, live calls, KPIs, call trend chart, campaigns, upcoming appointments and recent calls.</li>
+    <li><b>Calls</b>: search and filters, call detail with AI insights, transcript, recording player and timeline; live transcript and ending a live call.</li>
+    <li><b>Leads &amp; CRM</b>: pipeline by stage with hot/warm/cold filters, moving leads between stages, appointments and tasks.</li>
+    <li><b>Campaigns</b>: progress, live calls and results; start, pause, resume, cancel; create a new campaign.</li>
+    <li><b>More</b>: AI agents (detail, publish, test chat), voice library, forms, contacts, WhatsApp inbox, analytics, knowledge base, website widgets, phone numbers, billing, team, business verification (KYC), notifications, profile, light/dark theme and workspace switcher.</li>
+  </ul>
+  <h3>1. Install the tools</h3>
+  <ol>
+    <li>Install <b>Flutter 3.41 or newer</b> (stable) from <a href="https://docs.flutter.dev/get-started/install">docs.flutter.dev</a> and run <code>flutter doctor</code> until the Android section is green.</li>
+    <li>Install <b>Android Studio</b> with the Android SDK 36 platform and an emulator (or connect a phone with USB debugging on). Flutter uses the JDK 17 bundled with Android Studio.</li>
+  </ol>
+  <h3>2. Point the app at your server</h3>
+  <p>Open <code>mobile_app/lib/core/api.dart</code> and replace the placeholder with your platform's public URL (the same address customers open in the browser):</p>
+  <div class="pre"><pre><code>const kDefaultBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: 'https://your-domain.example.com');</code></pre></div>
+  <p>You can also pass it at build time without editing code: <code>--dart-define=API_BASE_URL=https://app.yourdomain.com</code>. For a local test against <code>npm run dev</code> on the same PC, the Android emulator reaches your computer at <code>http://10.0.2.2:4000</code>. Testers can change the address on the device by long-pressing the logo on the sign-in screen.</p>
+  <h3>3. Run the app</h3>
+  <div class="pre"><pre><code>cd mobile_app
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000</code></pre></div>
+  <div class="callout info"><b>Windows tip:</b> Flutter and Gradle fail if the folder path contains <code>&amp;</code>. Extract the package to a simple path such as <code>C:\voxpilot</code>, or map a drive letter: <code>subst V: "&lt;path-to-the-package&gt;"</code>.</div>
+  <h3>4. Change the package name, app name and icon</h3>
+  <ol>
+    <li><b>Package name</b> (must be unique on Google Play): in <code>android/app/build.gradle.kts</code> change <code>namespace</code> and <code>applicationId</code> from <code>com.example.voxpilot</code> to your own, e.g. <code>com.yourcompany.voxpilot</code>. Then move <code>android/app/src/main/kotlin/com/example/voxpilot/MainActivity.kt</code> to the matching folder and update the <code>package</code> line at the top of that file.</li>
+    <li><b>App name</b>: <code>android:label</code> in <code>android/app/src/main/AndroidManifest.xml</code> and <code>title</code> in <code>lib/main.dart</code>.</li>
+    <li><b>Icon and splash</b>: replace <code>assets/brand/icon.png</code> (1024×1024), <code>assets/brand/icon_fg.png</code> (adaptive icon foreground) and <code>assets/brand/splash.png</code>, then regenerate:
+      <div class="pre"><pre><code>dart run flutter_launcher_icons
+dart run flutter_native_splash:create</code></pre></div></li>
+    <li><b>Colours</b>: <code>VpColors</code> in <code>lib/core/theme.dart</code>.</li>
+  </ol>
+  <h3>5. Sign and build for Google Play</h3>
+  <ol>
+    <li>Create an upload key (keep it and its passwords safe — you need it for every update):
+      <div class="pre"><pre><code>keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload</code></pre></div></li>
+    <li>Copy <code>android/key.properties.example</code> to <code>android/key.properties</code> and fill in the path and passwords. <code>key.properties</code> and <code>*.jks</code> must never be shared or committed. Without this file, release builds are signed with the debug key, which Google Play rejects.</li>
+    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release (the number after <code>+</code> must always increase), then build:
+      <div class="pre"><pre><code>flutter build appbundle --release --dart-define=API_BASE_URL=https://app.yourdomain.com
+# output: build/app/outputs/bundle/release/app-release.aab</code></pre></div></li>
+    <li>Upload the <code>.aab</code> in Google Play Console. The app only requests the <code>INTERNET</code> permission; for the Data safety form declare the account data your platform stores (name, e-mail, phone numbers of contacts, messages) as collected for app functionality and encrypted in transit. Give Google's reviewers a demo login on your server (App content → App access).</li>
+  </ol>
+  <h3>Quality checks</h3>
+  <div class="pre"><pre><code>flutter analyze   # must report "No issues found!"
+flutter test</code></pre></div>
+</section>
+
+<!-- ============================================================ REBRANDING -->
+<section id="rebranding">
+  <h2>Rebranding</h2>
+  <p>Most branding is changed from the Super Admin console — no code changes or rebuilds needed.</p>
+  <ol class="steps">
+    <li><b>Name, logo, colours and support e-mail</b> — <i>Super Admin → Platform Settings → Branding</i>: app name, tagline, primary and accent colours, logo and favicon upload, support e-mail (shown on the Contact page and in e-mails).</li>
+    <li><b>SEO</b> — <i>Platform Settings → SEO</i>: site title, meta description, keywords, social image, canonical URL and search-engine indexing.</li>
+    <li><b>Texts and languages</b> — <i>Super Admin → Languages</i>: change any interface text and add languages without touching code.</li>
+    <li><b>Domain and e-mail sender</b> — set <code>APP_URL</code>, <code>API_URL</code> and the <code>SMTP_*</code> / <code>MAIL_*</code> values in <code>.env</code>, then restart.</li>
+    <li><b>Source-level brand kit</b> (optional) — replace the SVG files in <code>brand/</code> and <code>apps/web/public/</code>, change the <code>&lt;title&gt;</code> in <code>apps/web/index.html</code>, run <code>npm run brand</code> to re-render the PNG versions, then <code>npm run build</code>.</li>
+    <li><b>Mobile app</b> — see <a href="#mobile-app">Mobile app → Change the package name, app name and icon</a>.</li>
+  </ol>
 </section>
 
 <!-- ============================================================ WORKSPACE GUIDE -->
@@ -805,8 +912,8 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <!-- ============================================================ TESTING -->
 <section id="testing">
   <h2>Testing</h2>
-  <div class="pre"><pre><code>npm test                         # 279 unit + integration tests (in-memory Postgres, no setup needed)
-node scripts/e2e-smoke.mjs       # browser smoke test of 66 pages and endpoints (requires npm run dev + Chrome/Edge)
+  <div class="pre"><pre><code>npm test                         # 281 unit + integration tests (in-memory Postgres, no setup needed)
+node scripts/e2e-smoke.mjs       # browser smoke test of 74 pages and endpoints (requires npm run dev + Chrome/Edge)
 node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <p>The integration suite covers authentication and refresh-token theft detection, cross-tenant access, RBAC and API-key scopes, credit reservation/settlement idempotency, forged and replayed payment webhooks, duplicate call callbacks, the compliance launch gate and a full campaign → call → settlement run, pause behaviour, signed recording URLs, tenant-scoped knowledge retrieval, SSRF, CSV import validation and formula-safe exports — plus flow execution and validation, realtime media-stream tokens and bridges, Plivo / OpenAI SIP signatures, SIP trunk isolation, widget origin allowlists and sessions, keyword extraction and PDF exports, forms routing, Google OAuth and two-way sync, WhatsApp 24-hour window and webhook signatures, plugins, moderation, SEO and i18n, API-key IP allowlists, rate limits, call trigger/hang-up and KYC review.</p>
 </section>
@@ -839,9 +946,49 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <p><code>PUBLIC_WEBHOOK_BASE_URL</code> must exactly match the URL Twilio calls; signatures are computed over the full public URL.</p>
 </section>
 
+<!-- ============================================================ CREDITS -->
+<section id="credits">
+  <h2>Credits &amp; licenses</h2>
+  <p>VoxPilot's own source code, brand kit (logo, icons, social card), illustrations and screenshots were created for this product. The background sounds for calls are generated by code (no audio recordings are bundled). The package contains no stock photos, no third-party audio and no paid or watermarked assets. All bundled open-source components allow commercial use and redistribution; the full list with versions and licenses is in <code>documentation/THIRD-PARTY-LICENSES.md</code>.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Component</th><th>License</th><th>Source</th></tr>
+    <tr><td>React, React Router, TanStack Query, Recharts, React Flow (@xyflow/react), sonner, clsx</td><td>MIT</td><td><a href="https://www.npmjs.com/">npmjs.com</a></td></tr>
+    <tr><td>Express, helmet, cors, cookie-parser, multer, jsonwebtoken, pino, ws, zod, pg, papaparse, pdfkit, pdf-parse, libphonenumber-js, express-rate-limit</td><td>MIT</td><td><a href="https://www.npmjs.com/">npmjs.com</a></td></tr>
+    <tr><td>Drizzle ORM, PGlite, swagger-ui-dist, firebase-admin</td><td>Apache-2.0</td><td><a href="https://www.npmjs.com/">npmjs.com</a></td></tr>
+    <tr><td>bcryptjs (BSD-3-Clause), dotenv, mammoth (BSD-2-Clause), nodemailer (MIT-0)</td><td>BSD / MIT-0</td><td><a href="https://www.npmjs.com/">npmjs.com</a></td></tr>
+    <tr><td>Lucide icons</td><td>ISC</td><td><a href="https://lucide.dev/">lucide.dev</a></td></tr>
+    <tr><td>Inter and Plus Jakarta Sans fonts (bundled through Fontsource)</td><td>SIL Open Font License 1.1</td><td><a href="https://fontsource.org/">fontsource.org</a></td></tr>
+    <tr><td>Flutter SDK, Material icons</td><td>BSD-3-Clause / Apache-2.0</td><td><a href="https://flutter.dev/">flutter.dev</a></td></tr>
+    <tr><td>Flutter packages: provider, http, shared_preferences, flutter_secure_storage, url_launcher, intl, fl_chart, google_fonts, just_audio, file_picker, image_picker, flutter_native_splash, flutter_launcher_icons, cupertino_icons</td><td>BSD-3-Clause / MIT / Apache-2.0</td><td><a href="https://pub.dev/">pub.dev</a></td></tr>
+  </table></div>
+  <p>Twilio, Plivo, ElevenLabs, OpenAI, Stripe, PayPal, Razorpay, Google, WhatsApp and Firebase are trademarks of their owners. VoxPilot integrates with their public APIs; it is not affiliated with or endorsed by them, and no third-party logos are bundled.</p>
+</section>
+
+<!-- ============================================================ AI DISCLOSURE -->
+<section id="ai-disclosure">
+  <h2>Use of AI tools</h2>
+  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 281 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
+  <p><b>What the product does with AI:</b> VoxPilot is an AI voice-agent platform. Its AI features call the providers you connect with <b>your own API keys</b> (OpenAI for reasoning, summaries, embeddings and realtime voice; ElevenLabs for voices). Without keys it uses a built-in offline engine and local embeddings, so it runs without any paid AI service. Calls to these providers are billed to you by the provider (see <a href="#costs">Third-party services &amp; additional costs</a>).</p>
+</section>
+
 <!-- ============================================================ CHANGELOG -->
 <section id="changelog">
   <h2>Changelog</h2>
+  <h4>v1.4.0 — demo logins, popups and Mobile App 1.0.2</h4>
+  <ul>
+    <li>Demo login buttons on the web and mobile sign-in screens, controlled by <code>DEMO_MODE</code> (off by default; the Super Admin login is never shown in production). <code>npm run db:seed -w @voxpilot/api -- --workspace-only</code> adds only the demo workspace to a live demo server.</li>
+    <li>Popups fit the screen: header and footer stay visible and the body scrolls; dropdowns and the notifications list are capped to the window.</li>
+    <li>The server answers <b>503 "web app is not built"</b> instead of a generic error when <code>apps/web/dist</code> is missing.</li>
+    <li>Mobile App 1.0.2: business verification with document upload, voice library, forms, adding knowledge, creating campaigns, buy credits / change plan on the website, new splash and onboarding artwork.</li>
+    <li>Node.js 22 LTS is now the minimum version; Android builds target API level 36.</li>
+  </ul>
+  <h4>v1.3.0 — Flow Builder, mobile app and hosting options</h4>
+  <ul>
+    <li>Flow Builder section (<code>/app/flows</code>) with flows, templates and execution logs; new Appointment, Webhook, Delay, Play Audio, Send Email and Send WhatsApp nodes.</li>
+    <li>Flutter companion app for workspace users (Android).</li>
+    <li>Optional Firebase Hosting layout with the <code>voxpilotProxy</code> Cloud Function; the Ubuntu install script is safe on servers that already host other sites.</li>
+    <li>"New widget" opens as its own page; home page shows a phone mockup with an animated live-call card.</li>
+  </ul>
   <h4>v1.2.0 — scheduling, roles &amp; voice</h4>
   <ul>
     <li>Conflict-free booking: agents check existing appointments, Google Calendar busy times, business hours, buffers, notice and capacity before booking, and offer the nearest free times when a slot is taken. Per-agent <b>Booking rules</b> in Call settings.</li>
@@ -879,11 +1026,12 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 
 <section id="support">
   <h2>Support</h2>
-  <p>When requesting help, include your VoxPilot version, Node.js version, database mode (PGlite/PostgreSQL), the request ID from the error (<code>x-request-id</code> header) and relevant API log lines (secrets are redacted automatically). Further references in the repository: <code>README.md</code>, <code>docs/API.md</code>, <code>docs/WEBHOOKS.md</code>, <code>docs/SECURITY.md</code>, <code>docs/RUNBOOK.md</code>.</p>
+  <p>When requesting help, include your VoxPilot version, Node.js version, database mode (PGlite/PostgreSQL), the request ID from the error (<code>x-request-id</code> header) and relevant API log lines (secrets are redacted automatically). Further references inside <code>platform/</code>: <code>README.md</code>, <code>docs/API.md</code>, <code>docs/WEBHOOKS.md</code>, <code>docs/SECURITY.md</code>, <code>docs/RUNBOOK.md</code>.</p>
+  <p>Questions and bug reports: use the <b>Support</b> tab or the comments on the item page on CodeCanyon. Item support covers help with installation and configuration and fixing bugs in the product; it does not cover custom changes, third-party provider accounts or server administration.</p>
 </section>
 </main>
 </div>
-<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.0.0</footer>
+<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.0</footer>
 <div id="lightbox" role="dialog" aria-label="Screenshot preview"><img alt="" /></div>
 <script>
 (function(){

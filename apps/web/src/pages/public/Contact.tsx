@@ -33,7 +33,7 @@ export default function ContactPage() {
     }
   };
 
-  const support = cfg?.supportEmail ?? 'support@voxpilot.local';
+  const support = cfg?.supportEmail ?? 'support@example.com';
   return (
     <div className="bg-white">
       <PublicNav dark={false} />

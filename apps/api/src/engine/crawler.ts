@@ -24,7 +24,7 @@ import { onInterval } from './hooks';
  *  - Re-crawls only re-embed pages whose content hash changed.
  */
 
-export const CRAWLER_USER_AGENT = 'VoxPilotKnowledgeBot/1.0 (+https://voxpilot.app/bot)';
+export const CRAWLER_USER_AGENT = 'VoxPilotKnowledgeBot/1.0';
 const ROBOTS_AGENT = 'voxpilotknowledgebot';
 const PAGE_MAX_BYTES = 2 * 1024 * 1024;
 const PAGE_TIMEOUT_MS = 15_000;

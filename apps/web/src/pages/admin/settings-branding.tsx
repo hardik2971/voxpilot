@@ -187,7 +187,7 @@ export function BrandingPanel({ value, readOnly }: { value: Branding & Record<st
           <ColorField label="Primary colour" hint="Generates the full 50–950 brand scale" disabled={readOnly} value={b.primaryColor} onChange={(v) => setB({ ...b, primaryColor: v })} />
           <ColorField label="Accent colour" disabled={readOnly} value={b.accentColor} onChange={(v) => setB({ ...b, accentColor: v })} />
           <Field label="Support email" className="sm:col-span-2">
-            <Input type="email" disabled={readOnly} value={b.supportEmail} onChange={(e) => setB({ ...b, supportEmail: e.target.value })} placeholder="support@yourdomain.com" />
+            <Input type="email" disabled={readOnly} value={b.supportEmail} onChange={(e) => setB({ ...b, supportEmail: e.target.value })} placeholder="support@example.com" />
           </Field>
           <AssetField kind="logo" url={b.logoUrl} disabled={readOnly} onUploaded={(nb) => (setB((x) => ({ ...x, logoUrl: nb.logoUrl })), refresh())} onClear={() => save.mutate({ logoUrl: '' })} />
           <AssetField kind="favicon" url={b.faviconUrl} disabled={readOnly} onUploaded={(nb) => (setB((x) => ({ ...x, faviconUrl: nb.faviconUrl })), refresh())} onClear={() => save.mutate({ faviconUrl: '' })} />

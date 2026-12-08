@@ -40,8 +40,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('va-a@test.local', 'Voice Alpha');
-  B = await register('va-b@test.local', 'Voice Beta');
+  A = await register('va-a@example.com', 'Voice Alpha');
+  B = await register('va-b@example.com', 'Voice Beta');
 });
 
 afterEach(() => {

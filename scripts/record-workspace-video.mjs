@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { findChrome } from './find-chrome.mjs';
 
 const arg = (k, d) => {
   const i = process.argv.indexOf(k);
@@ -19,7 +20,7 @@ const OUT = path.resolve(arg('--out', 'VoxPilot-documentations/videos'));
 const NAME = 'voxpilot-workspace-owner-walkthrough.webm';
 const W = 1440;
 const H = 900;
-const CHROME = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
+const CHROME = findChrome();
 
 fs.mkdirSync(OUT, { recursive: true });
 const tmp = fs.mkdtempSync(path.join(OUT, '.rec-'));
@@ -380,7 +381,7 @@ scene('Workspace', 'Team', 'Invite teammates, assign Owner, Admin, Manager, Agen
   if (await click(page.getByRole('button', { name: /^Invite/ }), 1500)) await closeDialog();
 });
 
-scene('Workspace', 'Settings', 'Workspace profile, compliance (allowed countries, calling hours, AI disclosure), recording retention, your own cloud storage, profile and two-factor security, custom roles and the workspace audit log.', async () => {
+scene('Workspace', 'Settings', 'Workspace profile, compliance (allowed countries, calling hours, AI disclosure), recording retention, your own cloud storage, your profile and password, custom roles and the workspace audit log.', async () => {
   await nav('Settings', '/app/settings');
   await sleep(1200);
   for (const t of ['Compliance', 'Recording & retention', 'Storage', 'Profile & security', 'Roles & permissions', 'Audit log']) await tab(t, 1250);
@@ -397,7 +398,7 @@ await go('/login');
 await sleep(600);
 await card(`<div class="logo">✦</div><h1>VoxPilot — Workspace Owner Tour</h1><p>Everything a customer workspace can do: build AI voice agents, run campaigns, capture leads and grow — module by module.</p><ul>${modules}</ul>`, 7000);
 
-await caption('Sign in', 'Workspace owner login', 'A customer signs in to their own workspace (two-factor authentication supported). New customers sign up, verify their email and get trial credits to start calling.', 0);
+await caption('Sign in', 'Workspace owner login', 'A customer signs in to their own workspace with email and password. New customers sign up, verify their email and get trial credits to start calling.', 0);
 await moveTo(720, 380);
 await click(page.locator('#email'), 300);
 await page.keyboard.type('demo@voxpilot.test', { delay: 45 });

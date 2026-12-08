@@ -73,7 +73,7 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASSWORD: z.string().optional().default(''),
-  SMTP_EMAIL_FROM: z.string().optional().default('no-reply@voxpilot.local'),
+  SMTP_EMAIL_FROM: z.string().optional().default('no-reply@example.com'),
   SMTP_FROM_NAME: z.string().optional().default('VoxPilot'),
 
   TWILIO_ACCOUNT_SID: z.string().optional().default(''),
@@ -164,8 +164,8 @@ export const config = {
     .map((s) => s.trim())
     .filter(Boolean),
   sandboxPayments: truthy(env.SANDBOX_PAYMENTS, !isProd),
-  /** Show the demo login buttons on the web and mobile sign-in screens. Defaults to on outside production. */
-  demoMode: truthy(env.DEMO_MODE, !isProd),
+  /** Show the demo login buttons on the web and mobile sign-in screens. Off unless DEMO_MODE=true. */
+  demoMode: truthy(env.DEMO_MODE, false),
   callSimulator: truthy(env.CALL_SIMULATOR, true),
   /** Shared secret proving a request came through the Firebase proxy function (enables real client IPs). */
   firebaseProxySecret: env.FIREBASE_PROXY_SECRET || '',

@@ -27,7 +27,7 @@ beforeAll(async () => {
   const login = await request(app).post('/api/v1/auth/login').send({ email: SUPER_ADMIN.email, password: SUPER_ADMIN.password });
   expect(login.status).toBe(200);
   admin = login.body.accessToken;
-  const reg = await request(app).post('/api/v1/auth/register').send({ name: 'Plain Owner', email: 'platform-owner@test.local', password: PW, companyName: 'Platform Test Co', acceptTerms: true, country: 'US', timezone: 'UTC' });
+  const reg = await request(app).post('/api/v1/auth/register').send({ name: 'Plain Owner', email: 'platform-owner@example.com', password: PW, companyName: 'Platform Test Co', acceptTerms: true, country: 'US', timezone: 'UTC' });
   expect(reg.status).toBe(201);
   owner = reg.body.accessToken;
 });

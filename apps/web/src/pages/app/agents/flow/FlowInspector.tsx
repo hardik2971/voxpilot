@@ -494,8 +494,8 @@ function NewNodeFields({ node, set, setCfg, cfg, ro, flowId, headers }: { node: 
     case 'send_email':
       return (
         <Group title="Email">
-          <Field label="To" required hint="Addresses or variables, comma-separated (max 5), e.g. sales@acme.com, {{email}}">
-            <Input list="flow-vars" value={d.to ?? ''} maxLength={500} placeholder="sales@yourcompany.com" onChange={(e) => set({ to: e.target.value })} />
+          <Field label="To" required hint="Addresses or variables, comma-separated (max 5), e.g. sales@example.com, {{email}}">
+            <Input list="flow-vars" value={d.to ?? ''} maxLength={500} placeholder="sales@example.com" onChange={(e) => set({ to: e.target.value })} />
           </Field>
           <Field label="Subject" required>
             <Input value={d.subject ?? ''} maxLength={200} placeholder="New lead: {{full_name}}" onChange={(e) => set({ subject: e.target.value })} />

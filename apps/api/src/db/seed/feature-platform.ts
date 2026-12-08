@@ -25,7 +25,7 @@ export async function seedPlatformDemo(): Promise<void> {
   const defaults: Record<string, unknown> = {
     i18n,
     seo: seoSettingsSchema.parse({ sitemapExtraPaths: [] }),
-    branding: { ...brandingSettingsSchema.parse({ supportEmail: 'support@voxpilot.local' }), platformName: 'VoxPilot' },
+    branding: { ...brandingSettingsSchema.parse({ supportEmail: 'support@example.com' }), platformName: 'VoxPilot' },
     moderation: moderationSettingsSchema.parse({ mode: 'block', bannedWords: ['guaranteed returns', 'risk-free investment', 'act now or lose', 'miracle cure', 'wire the money'] }),
   };
   for (const [key, value] of Object.entries(defaults)) {

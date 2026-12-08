@@ -59,8 +59,7 @@ Have counsel review TCPA/FCC/FTC/state rules (US), TRAI/DLT (India) and other ju
 
 ## Known limitations (v1.0)
 
-- MFA / SSO are not implemented yet.
-- The object storage adapter is local filesystem only (S3-compatible adapter is a planned drop-in, see `docs/RUNBOOK.md`).
+- Multi-factor authentication (MFA) and single sign-on (SSO) are not included.
 - Rate limits are in-memory per process (use Nginx limits or a shared store when running several API instances).
 - PostgreSQL row-level security is not enabled; isolation is enforced in the application layer.
 - Webhook signing secrets are recoverable by the server (needed to sign) and therefore protected only by `ENCRYPTION_KEY`.

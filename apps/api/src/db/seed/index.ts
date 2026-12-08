@@ -526,8 +526,8 @@ async function seedOtherTenants(plansBySlug: Map<string, typeof s.plans.$inferSe
 /** KYC review queue samples from other workspaces (one awaiting review, one sent back). */
 async function seedKycQueueSamples() {
   const samples = [
-    { slug: 'northwind-realty', status: 'submitted', businessName: 'Northwind Realty LLC', businessType: 'llc', registrationNumber: 'NR-2019-448812', country: 'GB', city: 'London', line1: '18 Harbour Exchange Square', contact: { name: 'Grace Whitfield', email: 'grace@northwind.test', phone: '+442079460123' }, notes: null, submittedDays: 1 },
-    { slug: 'apex-dental', status: 'rejected', businessName: 'Apex Dental Group Pty Ltd', businessType: 'corporation', registrationNumber: 'ACN 612 448 901', country: 'AU', city: 'Sydney', line1: '200 George Street', contact: { name: 'Dr. Samuel Ortiz', email: 'samuel@apexdental.test', phone: '+61255501234' }, notes: 'The proof of address is older than 3 months. Please upload a recent utility bill or lease in the business name.', submittedDays: 6 },
+    { slug: 'northwind-realty', status: 'submitted', businessName: 'Northwind Realty LLC', businessType: 'llc', registrationNumber: 'NR-2019-448812', country: 'GB', city: 'London', line1: '18 Harbour Exchange Square', contact: { name: 'Grace Whitfield', email: 'grace@northwind.example.com', phone: '+442079460123' }, notes: null, submittedDays: 1 },
+    { slug: 'apex-dental', status: 'rejected', businessName: 'Apex Dental Group Pty Ltd', businessType: 'corporation', registrationNumber: 'ACN 612 448 901', country: 'AU', city: 'Sydney', line1: '200 George Street', contact: { name: 'Dr. Samuel Ortiz', email: 'samuel@apexdental.example.com', phone: '+61255501234' }, notes: 'The proof of address is older than 3 months. Please upload a recent utility bill or lease in the business name.', submittedDays: 6 },
   ] as const;
   const [admin] = await db.select().from(s.users).where(eq(s.users.platformRole, 'super_admin')).limit(1);
   for (const k of samples) {

@@ -63,8 +63,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('google-a@test.local', 'Google Alpha');
-  B = await register('google-b@test.local', 'Google Beta');
+  A = await register('google-a@example.com', 'Google Alpha');
+  B = await register('google-b@example.com', 'Google Beta');
   // Tenant-scoped OAuth client for A only (Super Admin → Providers style row).
   await db.insert(s.providerAccounts).values({ tenantId: A.tenantId, provider: 'google', label: 'Google OAuth', mode: 'live', encryptedSecret: encryptJson({ clientId: 'test-client.apps.googleusercontent.com', clientSecret: 'test-secret' }) });
   installFetch();

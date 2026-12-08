@@ -49,9 +49,9 @@ What maintenance is needed? Solar panels need very little maintenance. We includ
 ];
 
 export const OTHER_TENANTS = [
-  { name: 'Northwind Realty', slug: 'northwind-realty', industry: 'Real Estate', plan: 'scale', status: 'active', owner: { name: 'Grace Whitfield', email: 'grace@northwind.test' }, calls: 70, agent: 'Riley — Buyer Lead Qualifier' },
-  { name: 'Apex Dental Group', slug: 'apex-dental', industry: 'Healthcare', plan: 'growth', status: 'active', owner: { name: 'Dr. Samuel Ortiz', email: 'samuel@apexdental.test' }, calls: 45, agent: 'Mia — Appointment Reminders' },
-  { name: 'Summit Insurance Partners', slug: 'summit-insurance', industry: 'Insurance', plan: 'growth', status: 'past_due', owner: { name: 'Hannah Becker', email: 'hannah@summitins.test' }, calls: 30, agent: 'Owen — Renewal Assistant' },
-  { name: 'Lumen Fitness Studios', slug: 'lumen-fitness', industry: 'Fitness', plan: 'starter', status: 'trial', owner: { name: 'Carlos Mendes', email: 'carlos@lumenfit.test' }, calls: 12, agent: 'Zoe — Membership Concierge' },
-  { name: 'Cobalt Logistics', slug: 'cobalt-logistics', industry: 'Logistics', plan: 'starter', status: 'suspended', owner: { name: 'Ivy Chen', email: 'ivy@cobalt.test' }, calls: 8, agent: 'Max — Dispatch Line' },
+  { name: 'Northwind Realty', slug: 'northwind-realty', industry: 'Real Estate', plan: 'scale', status: 'active', owner: { name: 'Grace Whitfield', email: 'grace@northwind.example.com' }, calls: 70, agent: 'Riley — Buyer Lead Qualifier' },
+  { name: 'Apex Dental Group', slug: 'apex-dental', industry: 'Healthcare', plan: 'growth', status: 'active', owner: { name: 'Dr. Samuel Ortiz', email: 'samuel@apexdental.example.com' }, calls: 45, agent: 'Mia — Appointment Reminders' },
+  { name: 'Summit Insurance Partners', slug: 'summit-insurance', industry: 'Insurance', plan: 'growth', status: 'past_due', owner: { name: 'Hannah Becker', email: 'hannah@summitins.example.com' }, calls: 30, agent: 'Owen — Renewal Assistant' },
+  { name: 'Lumen Fitness Studios', slug: 'lumen-fitness', industry: 'Fitness', plan: 'starter', status: 'trial', owner: { name: 'Carlos Mendes', email: 'carlos@lumenfit.example.com' }, calls: 12, agent: 'Zoe — Membership Concierge' },
+  { name: 'Cobalt Logistics', slug: 'cobalt-logistics', industry: 'Logistics', plan: 'starter', status: 'suspended', owner: { name: 'Ivy Chen', email: 'ivy@cobalt.example.com' }, calls: 8, agent: 'Max — Dispatch Line' },
 ];

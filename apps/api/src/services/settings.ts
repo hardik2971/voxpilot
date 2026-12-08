@@ -24,7 +24,7 @@ export const SETTINGS_DEFAULTS = {
   /**
    * White-label branding. `platformName` is kept in sync with `appName` for older readers.
    */
-  branding: { ...brandingSettingsSchema.parse({}), platformName: 'VoxPilot', supportEmail: 'support@voxpilot.local' },
+  branding: { ...brandingSettingsSchema.parse({}), platformName: 'VoxPilot', supportEmail: 'support@example.com' },
   seo: seoSettingsSchema.parse({}),
   moderation: moderationSettingsSchema.parse({}),
   i18n: i18nSettingsSchema.parse({}),

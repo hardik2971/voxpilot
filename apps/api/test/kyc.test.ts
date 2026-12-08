@@ -48,8 +48,8 @@ beforeAll(async () => {
   await runMigrations();
   await ensureBaseData();
   app = createApp();
-  A = await register('kyc-a@test.local', 'Kestrel Analytics');
-  B = await register('kyc-b@test.local', 'Other Tenant');
+  A = await register('kyc-a@example.com', 'Kestrel Analytics');
+  B = await register('kyc-b@example.com', 'Other Tenant');
   const login = await request(app).post('/api/v1/auth/login').send({ email: SUPER_ADMIN.email, password: SUPER_ADMIN.password });
   expect(login.status).toBe(200);
   admin = login.body.accessToken;
@@ -161,7 +161,7 @@ describe('admin review', () => {
     expect(t!.kycStatus).toBe('rejected');
     const tn = await db.select().from(s.notifications).where(and(eq(s.notifications.tenantId, A.tenantId), eq(s.notifications.type, 'kyc_updated')));
     expect(tn.length).toBe(1);
-    const mails = await db.select().from(s.emailOutbox).where(eq(s.emailOutbox.to, 'kyc-a@test.local'));
+    const mails = await db.select().from(s.emailOutbox).where(eq(s.emailOutbox.to, 'kyc-a@example.com'));
     expect(mails.some((m) => m.subject.includes('needs changes'))).toBe(true);
     const audit = await db.select().from(s.auditLogs).where(eq(s.auditLogs.action, 'kyc.rejected'));
     expect(audit[0]!.tenantId).toBe(A.tenantId);

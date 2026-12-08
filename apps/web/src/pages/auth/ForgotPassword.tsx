@@ -43,7 +43,7 @@ export default function ForgotPassword() {
         <form onSubmit={submit} className="space-y-4">
           {error && <Callout tone="red">{error}</Callout>}
           <Field label="Email" htmlFor="email">
-            <Input id="email" type="email" icon={Mail} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+            <Input id="email" type="email" icon={Mail} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           </Field>
           <Button type="submit" block size="lg" loading={busy} disabled={!email}>
             Send reset link

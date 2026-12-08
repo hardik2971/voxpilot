@@ -1,7 +1,10 @@
 {
   "name": "@voxpilot/web",
-  "version": "1.0.0",
+  "version": "1.4.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "type": "module",
   "scripts": {
     "dev": "node ../../scripts/bin.mjs vite",
