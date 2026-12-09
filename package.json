@@ -1,6 +1,6 @@
 {
   "name": "voxpilot",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "VoxPilot — AI Voice Calling Agents, Lead Generation & CRM SaaS Platform",
   "engines": {

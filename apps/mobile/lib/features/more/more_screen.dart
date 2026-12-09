@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_version.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../widgets/common.dart';
@@ -172,7 +173,7 @@ class MoreScreen extends StatelessWidget {
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50), foregroundColor: VpColors.red),
         ),
         const SizedBox(height: 14),
-        const Center(child: Text('VoxPilot for mobile · v1.0.2', style: TextStyle(color: VpColors.ink400, fontSize: 12))),
+        Center(child: AppVersion(builder: (_, v) => Text('VoxPilot for mobile · v$v', style: const TextStyle(color: VpColors.ink400, fontSize: 12)))),
       ]),
     );
   }

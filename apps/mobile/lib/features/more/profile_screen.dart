@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api.dart';
+import '../../core/app_version.dart';
 import '../../core/session.dart';
 import '../../core/theme.dart';
 import '../../main.dart';
@@ -136,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
         VpCard(
           child: Column(children: [
             InfoRow('Server', s.api.baseUrl, icon: Icons.dns_outlined),
-            const InfoRow('Version', '1.0.0', icon: Icons.info_outline_rounded),
+            AppVersion(builder: (_, v) => InfoRow('Version', v, icon: Icons.info_outline_rounded)),
           ]),
         ),
         const SizedBox(height: 24),

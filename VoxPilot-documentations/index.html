@@ -89,7 +89,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
   <a href="#overview"><img src="assets/brand/logo-horizontal-light.svg" alt="VoxPilot — AI Voice &amp; Lead Intelligence" /></a>
-  <span class="ver">Documentation · v1.4.0</span>
+  <span class="ver">Documentation · v1.4.1 · Mobile App 1.0.3</span>
 </header>
 
 <div class="layout">
@@ -168,7 +168,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
     <div class="card"><h4>Android app (Flutter)</h4><p>Companion app for workspace users in <code>mobile_app/</code>: dashboard, calls, leads, campaigns, agents, contacts, WhatsApp and more. Android only.</p></div>
     <div class="card"><h4>Brand kit</h4><p>Logo set (SVG/PNG), app icon, favicon and social card in <code>brand/</code>.</p></div>
     <div class="card"><h4>Deployment kit</h4><p>Ubuntu script, PM2 config, Nginx config, Dockerfile and docker-compose.</p></div>
-    <div class="card"><h4>Tests &amp; docs</h4><p>281 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
+    <div class="card"><h4>Tests &amp; docs</h4><p>288 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
   </div>
   <figure><img src="assets/screens/public-landing.png" alt="VoxPilot marketing landing page" loading="lazy" /><figcaption>Public landing page (included, fully responsive).</figcaption></figure>
 </section>
@@ -407,8 +407,9 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d --build</code><
     <li><b>Calls</b>: search and filters, call detail with AI insights, transcript, recording player and timeline; live transcript and ending a live call.</li>
     <li><b>Leads &amp; CRM</b>: pipeline by stage with hot/warm/cold filters, moving leads between stages, appointments and tasks.</li>
     <li><b>Campaigns</b>: progress, live calls and results; start, pause, resume, cancel; create a new campaign.</li>
-    <li><b>More</b>: AI agents (detail, publish, test chat), voice library, forms, contacts, WhatsApp inbox, analytics, knowledge base, website widgets, phone numbers, billing, team, business verification (KYC), notifications, profile, light/dark theme and workspace switcher.</li>
+    <li><b>More</b>: AI agents (detail, publish, test chat), voice library, forms, contacts, WhatsApp inbox, analytics, knowledge base, website widgets, phone numbers, billing, team (with seat usage and invitations), business verification (KYC), notifications, profile, light/dark theme and workspace switcher.</li>
   </ul>
+  <p>This guide describes <b>Mobile App 1.0.3</b> (<code>version: 1.0.3+4</code> in <code>pubspec.yaml</code>). The app reads its version from the build, so the <b>More</b> tab footer and <b>Profile → Version</b> always show the version you built; there is no version text to edit in the code.</p>
   <h3>1. Install the tools</h3>
   <ol>
     <li>Install <b>Flutter 3.41 or newer</b> (stable) from <a href="https://docs.flutter.dev/get-started/install">docs.flutter.dev</a> and run <code>flutter doctor</code> until the Android section is green.</li>
@@ -437,10 +438,10 @@ dart run flutter_native_splash:create</code></pre></div></li>
     <li>Create an upload key (keep it and its passwords safe — you need it for every update):
       <div class="pre"><pre><code>keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload</code></pre></div></li>
     <li>Copy <code>android/key.properties.example</code> to <code>android/key.properties</code> and fill in the path and passwords. <code>key.properties</code> and <code>*.jks</code> must never be shared or committed. Without this file, release builds are signed with the debug key, which Google Play rejects.</li>
-    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release (the number after <code>+</code> must always increase), then build:
+    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release, e.g. <code>1.0.3+4</code> → <code>1.0.4+5</code> (the number after <code>+</code> must always increase; the app shows the new version automatically), then build:
       <div class="pre"><pre><code>flutter build appbundle --release --dart-define=API_BASE_URL=https://app.yourdomain.com
 # output: build/app/outputs/bundle/release/app-release.aab</code></pre></div></li>
-    <li>Upload the <code>.aab</code> in Google Play Console. The app only requests the <code>INTERNET</code> permission; for the Data safety form declare the account data your platform stores (name, e-mail, phone numbers of contacts, messages) as collected for app functionality and encrypted in transit. Give Google's reviewers a demo login on your server (App content → App access).</li>
+    <li>Upload the <code>.aab</code> in Google Play Console. The app declares only the <code>INTERNET</code> permission; photos and files (business verification documents, knowledge uploads) are chosen through Android's system camera, photo and file pickers only when the user attaches one. For the Data safety form declare the account data your platform stores (name, e-mail, phone numbers of contacts, messages) and the photos/files users upload as collected for app functionality and encrypted in transit. Give Google's reviewers a demo login on your server (App content → App access).</li>
   </ol>
   <h3>Quality checks</h3>
   <div class="pre"><pre><code>flutter analyze   # must report "No issues found!"
@@ -625,7 +626,8 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <section id="billing">
   <h2>Billing &amp; credits</h2>
   <ul>
-    <li><b>Plans</b> (monthly/annual) include credits and limits (agents, campaigns, contacts, concurrent calls, numbers, team members, knowledge storage). Default plans: Starter (free trial), Growth, Scale, Enterprise.</li>
+    <li><b>Plans</b> (monthly/annual) include credits and limits (agents, campaigns, contacts, concurrent calls, numbers, team members, knowledge storage). Default plans: Starter (free trial), Growth, Scale, Enterprise. Every limit is enforced by the API, not just shown in the browser.</li>
+    <li><b>Changing plan:</b> a plan only becomes active after the payment gateway confirms the payment (verified webhook). A workspace cannot switch itself to a plan with fewer team seats than it has active members; it is asked to remove or deactivate members first. When the platform moves a workspace to a smaller plan (subscription cancelled or not renewed, or a Super Admin change), nobody loses access: the workspace gets a notification that it is over its seat limit and cannot add members until it is back within the plan (see <a href="#team">Team</a>).</li>
     <li><b>Credit packs</b> add one-time credits, with optional bonus credits that expire after 90 days.</li>
     <li><b>1 credit ≈ 1 started billable minute</b> (configurable). A call reserves its estimated credits before dialing; after the call the reservation is released and actual usage is consumed. Unused reservations are always released.</li>
     <li>The <b>credit ledger</b> is append-only (grant, purchase, reserve, consume, release, refund, expire, adjustment) with idempotency keys. Refunds and chargebacks reverse granted credits.</li>
@@ -638,6 +640,14 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <section id="team">
   <h2>Team</h2>
   <p>Invite teammates by email with a role (the invite link is also shown for copying when SMTP isn't configured), change roles, deactivate members (history is kept) and revoke pending invitations. A workspace always keeps at least one active owner.</p>
+  <h3>Seats</h3>
+  <p>Each plan has a <b>team members</b> limit (−1 = unlimited, set in <i>Super Admin → Plans &amp; Pricing</i>). The Team page shows the usage, e.g. <i>“1 of 2 seats used · 1 held by open invitation”</i>, on the web and in the mobile app. The server enforces the limit:</p>
+  <ul>
+    <li><b>Open invitations hold a seat</b> until they are accepted, revoked or expire (7 days). Re-sending an invitation to the same e-mail does not use another seat; revoking one frees its seat.</li>
+    <li><b>Accepting an invitation</b> checks the limit again. If the seats filled up in the meantime the invitation is refused with a clear message and no account is created; several people accepting at the same moment can never exceed the plan.</li>
+    <li><b>Reactivating</b> a deactivated member needs a free seat.</li>
+    <li>When no seat is free, <b>Invite teammate</b> and <b>Reactivate</b> are disabled with a note to revoke an unused invitation or upgrade. If the workspace is <b>over</b> its limit after a downgrade, everyone keeps access and an amber notice explains how many members to remove.</li>
+  </ul>
   <figure><img src="assets/screens/app-team.png" alt="Team" loading="lazy" /><figcaption>Team members and roles.</figcaption></figure>
 </section>
 
@@ -912,7 +922,7 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <!-- ============================================================ TESTING -->
 <section id="testing">
   <h2>Testing</h2>
-  <div class="pre"><pre><code>npm test                         # 281 unit + integration tests (in-memory Postgres, no setup needed)
+  <div class="pre"><pre><code>npm test                         # 288 unit + integration tests (in-memory Postgres, no setup needed)
 node scripts/e2e-smoke.mjs       # browser smoke test of 74 pages and endpoints (requires npm run dev + Chrome/Edge)
 node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <p>The integration suite covers authentication and refresh-token theft detection, cross-tenant access, RBAC and API-key scopes, credit reservation/settlement idempotency, forged and replayed payment webhooks, duplicate call callbacks, the compliance launch gate and a full campaign → call → settlement run, pause behaviour, signed recording URLs, tenant-scoped knowledge retrieval, SSRF, CSV import validation and formula-safe exports — plus flow execution and validation, realtime media-stream tokens and bridges, Plivo / OpenAI SIP signatures, SIP trunk isolation, widget origin allowlists and sessions, keyword extraction and PDF exports, forms routing, Google OAuth and two-way sync, WhatsApp 24-hour window and webhook signatures, plugins, moderation, SEO and i18n, API-key IP allowlists, rate limits, call trigger/hang-up and KYC review.</p>
@@ -967,13 +977,21 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 <!-- ============================================================ AI DISCLOSURE -->
 <section id="ai-disclosure">
   <h2>Use of AI tools</h2>
-  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 281 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
+  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 288 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
   <p><b>What the product does with AI:</b> VoxPilot is an AI voice-agent platform. Its AI features call the providers you connect with <b>your own API keys</b> (OpenAI for reasoning, summaries, embeddings and realtime voice; ElevenLabs for voices). Without keys it uses a built-in offline engine and local embeddings, so it runs without any paid AI service. Calls to these providers are billed to you by the provider (see <a href="#costs">Third-party services &amp; additional costs</a>).</p>
 </section>
 
 <!-- ============================================================ CHANGELOG -->
 <section id="changelog">
   <h2>Changelog</h2>
+  <h4>v1.4.1 — team seat limits and Mobile App 1.0.3 (9 December 2026)</h4>
+  <ul>
+    <li>Team seat limits are enforced by the server: open invitations hold a seat, accepting an invitation and reactivating a member re-check the limit (safe against simultaneous accepts), and no account is created when a workspace is full.</li>
+    <li>A workspace cannot switch itself to a plan with fewer seats than its active members. Plan changes it did not choose (cancellation, non-renewal, Super Admin) keep everyone and send an “over seat limit” notification.</li>
+    <li>The Team page (web and mobile) shows seats used and held by invitations, and disables Invite / Reactivate when no seat is free.</li>
+    <li>Mobile App 1.0.3: seat usage on the Team screen, the member list refreshes after an invitation, and the app shows its real version (read from the build) on More and Profile.</li>
+    <li>288 automated tests (7 new seat-limit tests).</li>
+  </ul>
   <h4>v1.4.0 — demo logins, popups and Mobile App 1.0.2</h4>
   <ul>
     <li>Demo login buttons on the web and mobile sign-in screens, controlled by <code>DEMO_MODE</code> (off by default; the Super Admin login is never shown in production). <code>npm run db:seed -w @voxpilot/api -- --workspace-only</code> adds only the demo workspace to a live demo server.</li>
@@ -1031,7 +1049,7 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 </section>
 </main>
 </div>
-<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.0</footer>
+<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.1 · Mobile App 1.0.3</footer>
 <div id="lightbox" role="dialog" aria-label="Screenshot preview"><img alt="" /></div>
 <script>
 (function(){
