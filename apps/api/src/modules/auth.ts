@@ -25,6 +25,7 @@ import { parse } from '../middleware/http';
 import { audit } from '../services/audit';
 import { grantCredits } from '../services/credits';
 import { sendEmail } from '../services/email';
+import { assertSeatAvailable } from '../services/limits';
 import { getSettings } from '../services/settings';
 import { loadMemberAccess } from '../services/permissions';
 import { defaultCompliance, defaultRecordingPolicy } from './tenant-defaults';
@@ -318,6 +319,8 @@ authRouter.post('/invitations/accept', async (req, res) => {
   const [inv] = await db.select().from(invitations).where(eq(invitations.tokenHash, sha256(input.token)));
   if (!inv || inv.acceptedAt || inv.revokedAt || inv.expiresAt < new Date()) throw badRequest('This invitation is invalid or has expired');
   let [user] = await db.select().from(users).where(eq(users.email, inv.email));
+  // Seats can fill up after the invitation was sent; fail before creating an account that could not join.
+  await assertSeatAvailable(inv.tenantId, { joiningUserId: user?.id });
   if (!user) {
     if (!input.password || !input.name) throw badRequest('Choose a name and password to create your account');
     [user] = await db
@@ -331,6 +334,8 @@ authRouter.post('/invitations/accept', async (req, res) => {
   const invRole = inv.role === 'custom' && !inv.customRoleId ? 'readonly' : inv.role;
   const invCustomRoleId = invRole === 'custom' ? inv.customRoleId : null;
   await db.transaction(async (tx) => {
+    // Authoritative check: locks the tenant row so two concurrent accepts cannot both take the last seat.
+    await assertSeatAvailable(inv.tenantId, { tx, joiningUserId: user!.id });
     await tx
       .insert(tenantMembers)
       .values({ tenantId: inv.tenantId, userId: user!.id, role: invRole, customRoleId: invCustomRoleId })

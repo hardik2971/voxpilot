@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Mail, MailPlus, SlidersHorizontal, Trash2, UserMinus, UserPlus, UserRoundCheck } from 'lucide-react';
@@ -34,7 +35,25 @@ interface Invitation {
   createdAt: string;
 }
 
+/** Seat usage from the API (the server enforces it; this only explains it). */
+interface Seats {
+  used: number;
+  pending: number;
+  /** −1 = unlimited. */
+  limit: number;
+  /** null = unlimited. */
+  available: number | null;
+  overLimit: boolean;
+  planName: string | null;
+}
+
 const INVITABLE = TENANT_ROLES.filter((r) => r !== 'owner');
+
+function seatLine(s: Seats) {
+  if (s.limit < 0) return `${s.used} active · unlimited seats`;
+  const pending = s.pending ? ` · ${s.pending} held by open invitation${s.pending === 1 ? '' : 's'}` : '';
+  return `${s.used} of ${s.limit} seats used${pending}`;
+}
 
 export default function TeamPage() {
   const { can, user, tenant } = useAuth();
@@ -45,7 +64,12 @@ export default function TeamPage() {
   const [adjusting, setAdjusting] = useState<Member | null>(null);
   const roles = useRoles(can('members.view'));
   const manageRoles = !!roles.data?.canManage;
-  const q = useQuery({ queryKey: ['team'], queryFn: () => api.get<{ members: Member[]; invitations: Invitation[] }>('/tenants/current/members'), enabled: can('members.view') });
+  const q = useQuery({ queryKey: ['team'], queryFn: () => api.get<{ members: Member[]; invitations: Invitation[]; seats?: Seats }>('/tenants/current/members'), enabled: can('members.view') });
+  const seats = q.data?.seats;
+  const seatsFull = !!seats && seats.available !== null && seats.available <= 0;
+  const fullReason = seats?.overLimit
+    ? `Your team is over the ${seats.planName ?? 'plan'} seat limit`
+    : `All ${seats?.limit} seats on the ${seats?.planName ?? 'current'} plan are taken${seats?.pending ? ' (including open invitations)' : ''}`;
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['team'] });
     qc.invalidateQueries({ queryKey: ['tenant-current'] });
@@ -153,7 +177,13 @@ export default function TeamPage() {
           />
           </span>
         ) : (
-          <IconButton icon={UserRoundCheck} label={`Reactivate ${m.name}`} size="sm" onClick={() => update.mutate({ id: m.id, body: { status: 'active' } })} />
+          <IconButton
+            icon={UserRoundCheck}
+            label={seatsFull ? `${fullReason}. Free a seat to reactivate ${m.name}.` : `Reactivate ${m.name}`}
+            size="sm"
+            disabled={seatsFull}
+            onClick={() => update.mutate({ id: m.id, body: { status: 'active' } })}
+          />
         );
       },
     },
@@ -166,16 +196,34 @@ export default function TeamPage() {
         description="Invite teammates and control what each role can see and do. Permissions are enforced server-side."
         actions={
           manage && (
-            <Button icon={UserPlus} onClick={() => setInviteOpen(true)}>
+            <Button icon={UserPlus} disabled={seatsFull} title={seatsFull ? fullReason : undefined} onClick={() => setInviteOpen(true)}>
               Invite teammate
             </Button>
           )
         }
       />
 
+      {seats?.overLimit ? (
+        <Callout tone="amber" title="Your team is over its seat limit">
+          The {seats.planName ?? 'current'} plan allows {seats.limit} team member{seats.limit === 1 ? '' : 's'} and this workspace has {seats.used} active. Everyone keeps access, but you can’t invite or reactivate members until you
+          remove {seats.used - seats.limit} or <Link to="/app/billing" className="font-semibold underline">upgrade your plan</Link>.
+        </Callout>
+      ) : (
+        seatsFull &&
+        manage && (
+          <Callout tone="blue">
+            {fullReason}. {seats?.pending ? 'Revoke an unused invitation or ' : ''}
+            <Link to="/app/billing" className="font-semibold underline">
+              upgrade your plan
+            </Link>{' '}
+            to invite more teammates.
+          </Callout>
+        )
+      )}
+
       <Card padded={false}>
         <div className="p-5 pb-2">
-          <CardHeader title="Members" description={q.data ? `${q.data.members.filter((m) => m.status === 'active').length} active members` : undefined} className="!mb-0" />
+          <CardHeader title="Members" description={q.data ? (seats ? seatLine(seats) : `${q.data.members.filter((m) => m.status === 'active').length} active members`) : undefined} className="!mb-0" />
         </div>
         {q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : <DataTable columns={columns} rows={q.data?.members} loading={q.isLoading} rowKey={(m) => m.id} />}
       </Card>

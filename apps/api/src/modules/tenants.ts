@@ -12,7 +12,7 @@ import { paged, pagination, parse } from '../middleware/http';
 import { audit } from '../services/audit';
 import { getBalance } from '../services/credits';
 import { sendEmail } from '../services/email';
-import { assertWithinLimit, usageSummary } from '../services/limits';
+import { assertSeatAvailable, seatSummary, usageSummary } from '../services/limits';
 import { complianceGaps } from '../engine/dialer';
 import { resolveCredential } from '../providers/credentials';
 import { assertNoEscalation, assertNoSelfLockout, resolveRoleTarget, rolesRouter } from './roles';
@@ -127,12 +127,12 @@ tenantsRouter.get('/tenants/current/members', requirePermission('members.view'),
     .from(invitations)
     .leftJoin(tenantRoles, and(eq(tenantRoles.id, invitations.customRoleId), eq(tenantRoles.tenantId, invitations.tenantId)))
     .where(and(eq(invitations.tenantId, tid(req)), isNull(invitations.acceptedAt), isNull(invitations.revokedAt), gt(invitations.expiresAt, new Date())));
-  res.json({ members, invitations: pending });
+  res.json({ members, invitations: pending, seats: await seatSummary(tid(req)) });
 });
 
 tenantsRouter.post('/tenants/current/invitations', requirePermission('members.manage'), async (req, res) => {
   const input = parse(inviteMemberSchema, req.body);
-  await assertWithinLimit(tid(req), 'teamMembers');
+  await assertSeatAvailable(tid(req), { countPending: true, exceptEmail: input.email });
   const [existing] = await db
     .select({ id: tenantMembers.id })
     .from(tenantMembers)
@@ -186,11 +186,17 @@ tenantsRouter.patch('/tenants/current/members/:memberId', requirePermission('mem
     assertNoEscalation(req, before?.permissions ?? [], after);
     assertNoSelfLockout(req, m.id, after);
   }
-  const [updated] = await db
-    .update(tenantMembers)
-    .set({ ...(target ? { role: target.role, customRoleId: target.customRoleId } : {}), ...(input.status ? { status: input.status } : {}), updatedAt: new Date() })
-    .where(eq(tenantMembers.id, m.id))
-    .returning();
+  const reactivating = input.status === 'active' && m.status !== 'active';
+  const updated = await db.transaction(async (tx) => {
+    // Reactivating takes a seat back: same rule as inviting (open invitations hold seats), checked under the tenant lock.
+    if (reactivating) await assertSeatAvailable(tid(req), { tx, countPending: true, joiningUserId: m.userId });
+    const [row] = await tx
+      .update(tenantMembers)
+      .set({ ...(target ? { role: target.role, customRoleId: target.customRoleId } : {}), ...(input.status ? { status: input.status } : {}), updatedAt: new Date() })
+      .where(eq(tenantMembers.id, m.id))
+      .returning();
+    return row;
+  });
   await audit(req, 'members.updated', { type: 'member', id: m.id }, { from: { role: m.role, customRoleId: m.customRoleId, status: m.status }, to: { ...input, ...(target ? { role: target.role, roleName: target.name } : {}) } });
   res.json(updated);
 });

@@ -61,7 +61,9 @@ import { TwilioProvider } from '../providers/telephony/twilio';
 import { PlivoProvider } from '../providers/telephony/plivo';
 import { elevenLabsHealth } from '../providers/voice';
 import { audit } from '../services/audit';
+import { warnIfOverSeats } from '../services/billing';
 import { applyLedger, getBalance } from '../services/credits';
+import { seatSummary } from '../services/limits';
 import { notify } from '../services/notifications';
 import { getSettings, SETTING_SCHEMAS, SETTINGS_DEFAULTS, updateSetting, type SettingKey } from '../services/settings';
 import { listPlugins, updatePlugin } from '../services/plugins';
@@ -219,7 +221,9 @@ adminRouter.patch('/admin/tenants/:tenantId', superOnly, async (req, res) => {
   if (input.status === 'suspended') await db.update(campaigns).set({ status: 'paused', pauseReason: 'Workspace suspended by platform' }).where(and(eq(campaigns.tenantId, t.id), eq(campaigns.status, 'running')));
   await audit(req, 'admin.tenant_updated', { type: 'tenant', id: t.id, tenantId: t.id }, { from: { status: t.status, planId: t.planId }, to: { status: input.status, planId: input.planId }, reason: input.reason });
   if (input.status && input.status !== t.status) await notify({ tenantId: t.id, type: 'account', level: input.status === 'active' ? 'success' : 'warning', title: `Workspace status changed to ${input.status}`, body: input.reason });
-  res.json(updated);
+  // Platform plan changes may leave the workspace over its seat limit: nobody loses access, the workspace is warned.
+  if (input.planId && input.planId !== t.planId) await warnIfOverSeats(t.id);
+  res.json({ ...updated, seats: await seatSummary(t.id) });
 });
 
 adminRouter.post('/admin/tenants/:tenantId/credits', superOnly, async (req, res) => {

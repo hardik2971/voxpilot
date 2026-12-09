@@ -357,22 +357,45 @@ class TeamScreen extends StatelessWidget {
     final s = context.read<Session>();
     return Scaffold(
       appBar: AppBar(title: const Text('Team')),
-      floatingActionButton: s.can('members.manage')
-          ? Builder(
-              builder: (ctx) => FloatingActionButton.extended(
-                onPressed: () => _invite(ctx),
-                icon: const Icon(Icons.person_add_rounded),
-                label: const Text('Invite'),
-              ),
-            )
-          : null,
       body: Loader<Map<String, dynamic>>(
         load: () async => (await s.api.get('/tenants/current/members') as Map).cast<String, dynamic>(),
         builder: (context, d, reload) {
           final members = _items(d, 'members');
           final invites = _items(d, 'invitations');
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
-            SectionTitle('${members.length} member${members.length == 1 ? '' : 's'}', padding: const EdgeInsets.fromLTRB(4, 8, 4, 10)),
+          // Seat usage from the API (the server enforces it; this only explains it).
+          final seats = (d['seats'] as Map?)?.cast<String, dynamic>();
+          final limit = (seats?['limit'] as num?)?.toInt() ?? -1;
+          final used = (seats?['used'] as num?)?.toInt() ?? members.where((m) => m['status'] == 'active').length;
+          final pending = (seats?['pending'] as num?)?.toInt() ?? 0;
+          final available = (seats?['available'] as num?)?.toInt();
+          final overLimit = seats?['overLimit'] == true;
+          final planName = seats?['planName'] as String? ?? 'current';
+          final full = seats != null && available != null && available <= 0;
+          final seatLine = limit < 0
+              ? '$used active · unlimited seats'
+              : '$used of $limit seats used${pending > 0 ? ' · $pending held by invitation${pending == 1 ? '' : 's'}' : ''}';
+          return Stack(children: [
+            ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 100), children: [
+            if (overLimit || (full && s.can('members.manage')))
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: VpCard(
+                  color: VpColors.amber.withValues(alpha: 0.12),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Icon(Icons.warning_amber_rounded, color: VpColors.amber),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        overLimit
+                            ? 'Your team is over the $planName plan limit of $limit. Everyone keeps access, but you can\'t invite or reactivate members until you remove ${used - limit} or upgrade.'
+                            : 'All $limit seats on the $planName plan are taken${pending > 0 ? ' (including open invitations). Revoke an unused invitation on the web or upgrade' : '. Upgrade your plan'} to invite more teammates.',
+                        style: const TextStyle(fontSize: 13.5),
+                      ),
+                    ),
+                  ]),
+                ),
+              ),
+            SectionTitle(seatLine, padding: const EdgeInsets.fromLTRB(4, 8, 4, 10)),
             VpCard(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Column(children: [
@@ -401,13 +424,28 @@ class TeamScreen extends StatelessWidget {
                 ]),
               ),
             ],
+            ]),
+            if (s.can('members.manage'))
+              Positioned(
+                right: 16,
+                bottom: 16 + MediaQuery.of(context).padding.bottom,
+                child: FloatingActionButton.extended(
+                  onPressed: full
+                      ? () => context.toast(overLimit ? 'Your team is over its seat limit.' : 'No seats left on the $planName plan.', error: true)
+                      : () => _invite(context, reload),
+                  backgroundColor: full ? context.colors.surfaceContainerHighest : null,
+                  foregroundColor: full ? VpColors.ink500 : null,
+                  icon: const Icon(Icons.person_add_rounded),
+                  label: const Text('Invite'),
+                ),
+              ),
           ]);
         },
       ),
     );
   }
 
-  Future<void> _invite(BuildContext context) async {
+  Future<void> _invite(BuildContext context, Future<void> Function() reload) async {
     final email = TextEditingController();
     String role = 'campaign_manager';
     const roles = [('admin', 'Admin'), ('campaign_manager', 'Campaign manager'), ('agent_builder', 'Agent builder'), ('analyst', 'Analyst'), ('billing_manager', 'Billing manager'), ('readonly', 'Read-only')];
@@ -436,6 +474,7 @@ class TeamScreen extends StatelessWidget {
                   if (ctx.mounted) {
                     Navigator.pop(ctx);
                     context.toast('Invitation sent to ${email.text.trim()}');
+                    reload();
                   }
                 } on ApiException catch (e) {
                   if (ctx.mounted) ctx.toast(e.message, error: true);

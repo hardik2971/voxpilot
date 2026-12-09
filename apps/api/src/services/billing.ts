@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { config } from '../config';
-import { db, type Tx } from '../db/client';
+import { db, type DbOrTx, type Tx } from '../db/client';
 import { creditPackages, paymentEvents, payments, plans, subscriptions, tenants, users } from '../db/schema';
 import { badRequest, notFound } from '../lib/errors';
 import { logger } from '../lib/logger';
@@ -9,12 +9,48 @@ import { addDays } from '../lib/time';
 import { gatewaySupportsCurrency, getPaymentProvider } from '../providers/payments';
 import { signSandboxEvent } from '../providers/payments/adapters';
 import { grantCredits } from './credits';
+import { seatSummary } from './limits';
 import { emitEvent } from './events';
 import { notify } from './notifications';
 
 function invoiceNumber() {
   const d = new Date();
   return `VP-${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
+/**
+ * Self-service plan changes must fit the workspace's active members: an owner cannot pick a plan
+ * with fewer seats than people already using the workspace (they remove or deactivate members first).
+ */
+async function assertPlanFitsSeats(tenantId: string, plan: { name: string; limits: Record<string, number> | null }) {
+  const limit = plan.limits?.teamMembers;
+  if (limit === undefined || limit < 0) return;
+  const { used } = await seatSummary(tenantId);
+  if (used > limit) {
+    const extra = used - limit;
+    throw badRequest(`The ${plan.name} plan allows ${limit} team member${limit === 1 ? '' : 's'} and this workspace has ${used} active. Remove or deactivate ${extra} member${extra === 1 ? '' : 's'} on the Team page first.`);
+  }
+}
+
+/**
+ * Plan changes the workspace did not choose (cancellation, non-renewal, a platform admin) never lock
+ * anyone out. Existing members keep access; new members are blocked by the seat check until the
+ * workspace is back within its plan, and the workspace is told why.
+ */
+export async function warnIfOverSeats(tenantId: string, tx: DbOrTx = db) {
+  const s = await seatSummary(tenantId, tx);
+  if (!s.overLimit) return;
+  await notify(
+    {
+      tenantId,
+      type: 'subscription',
+      level: 'warning',
+      title: 'Your team is over its seat limit',
+      body: `The ${s.planName ?? 'current'} plan allows ${s.limit} team member${s.limit === 1 ? '' : 's'} and your workspace has ${s.used}. Everyone keeps access, but you can't add or reactivate members until you remove ${s.used - s.limit} or upgrade.`,
+      link: '/app/team',
+    },
+    tx,
+  );
 }
 
 export async function startCheckout(
@@ -34,6 +70,7 @@ export async function startCheckout(
   if (input.kind === 'subscription') {
     const [plan] = await db.select().from(plans).where(and(eq(plans.id, input.planId), eq(plans.isActive, true)));
     if (!plan) throw notFound('Plan');
+    await assertPlanFitsSeats(tenantId, plan);
     if (!provider.supportsSubscriptions) throw badRequest(`${provider.label} does not support subscriptions here; choose another gateway`);
     amount = input.interval === 'year' ? plan.priceYearly : plan.priceMonthly;
     currency = plan.currency;
@@ -88,6 +125,8 @@ async function activateSubscription(tx: Tx | null, tenantId: string, planId: str
     }
     await emitEvent(tenantId, 'subscription.updated', { planId, planName: plan?.name, status: 'active', interval }, { tx: t });
     await notify({ tenantId, type: 'subscription', level: 'success', title: `You're on the ${plan?.name ?? 'new'} plan`, body: 'Your subscription is active and plan credits were added.', link: '/app/billing' }, t);
+    // Members may have joined between checkout and payment.
+    await warnIfOverSeats(tenantId, t);
   };
   if (tx) return run(tx);
   return db.transaction(run);
@@ -205,6 +244,7 @@ export async function handlePaymentWebhook(providerName: string, rawBody: Buffer
 async function downgradeToFree(tx: Tx, tenantId: string) {
   const [free] = await tx.select().from(plans).where(eq(plans.priceMonthly, 0)).orderBy(plans.sortOrder).limit(1);
   await tx.update(tenants).set({ planId: free?.id ?? null, status: 'active', updatedAt: new Date() }).where(eq(tenants.id, tenantId));
+  await warnIfOverSeats(tenantId, tx);
 }
 
 /** Sandbox gateway: post a server-signed event through the normal webhook path. */
