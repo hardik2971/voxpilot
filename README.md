@@ -4,7 +4,7 @@
 
 Multi-tenant SaaS for building AI voice agents, running compliant inbound/outbound calling campaigns, qualifying leads automatically and managing them in a built-in CRM — with analytics, billing/credits, signed webhooks, a public API and a full Super Admin console.
 
-**v1.1** adds Flow and Incoming agents with a visual flow builder, OpenAI Realtime and ElevenLabs Conversational AI engines, Plivo/SIP/OpenAI SIP telephony, an embeddable website voice widget, forms, Google Calendar & Sheets sync, WhatsApp messaging, business verification (KYC) with Twilio regulatory bundles, a hardened REST API with Swagger playground, Super Admin plugins/branding/SEO/languages/banned words, call keywords and PDF reports.
+**Version 1.4.1 · Mobile App 1.0.3** — see the changelog in the documentation for what each release added. v1.4.1 enforces team seat limits on the server (open invitations hold a seat, re-checked on accept and reactivation, plan changes respect seats). Since v1.1 the platform includes Flow and Incoming agents with a visual flow builder, OpenAI Realtime and ElevenLabs Conversational AI engines, Plivo/SIP/OpenAI SIP telephony, an embeddable website voice widget, forms, Google Calendar & Sheets sync, WhatsApp messaging, business verification (KYC) with Twilio regulatory bundles, a hardened REST API with Swagger playground, Super Admin plugins/branding/SEO/languages/banned words, call keywords and PDF reports.
 
 Full user/operator guide: **[`VoxPilot-documentations/index.html`](VoxPilot-documentations/index.html)** (open it in any browser, no internet needed).
 
@@ -57,7 +57,7 @@ brand             logo set (SVG + PNG), app icon, social card
 | `npm run build` / `npm start` | Production build; API serves the web app when `SERVE_WEB=true` |
 | `npm run start:worker` | Separate worker process (PostgreSQL deployments) |
 | `npm run db:migrate` · `db:seed` · `db:reset` | Schema, demo data (`-- --force` rebuilds), wipe (dev only) |
-| `npm test` | 281 unit + integration tests (tenant isolation, RBAC, ledger idempotency, webhook forgery/replay, SSRF, campaign E2E…) |
+| `npm test` | 288 unit + integration tests (tenant isolation, RBAC, ledger idempotency, webhook forgery/replay, SSRF, campaign E2E…) |
 | `npm run typecheck` | Strict TypeScript across all packages |
 | `node scripts/e2e-smoke.mjs` | Headless-Chrome smoke test of 74 screens and endpoints (+ screenshots, `--mobile`) |
 | `npm run brand` | Re-render logo PNGs / social card from SVG |
