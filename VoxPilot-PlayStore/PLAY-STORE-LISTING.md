@@ -6,8 +6,8 @@ This guide covers everything needed to publish the VoxPilot app on Google Play. 
 
 | Item | File |
 |---|---|
-| App bundle to upload | `release/voxpilot-1.0.2-3.aab` (package `com.infidec.voxpilot`, version 1.0.2, code 3, target API 36). Older: 1.0.1-2, 1.0.0-1 |
-| Installable APK (testing / direct install) | `release/voxpilot-1.0.2-3.apk` |
+| App bundle to upload | `release/voxpilot-1.0.3-4.aab` (package `com.infidec.voxpilot`, version 1.0.3, code 4, target API 36). Older: 1.0.2-3, 1.0.1-2, 1.0.0-1 |
+| Installable APK (testing / direct install) | `release/voxpilot-1.0.3-4.apk` |
 | Upload key (KEEP SAFE) | `keys/upload-keystore.jks` + `keys/key.properties` (passwords) |
 | Reviewer login | `review-login.txt` |
 | App icon 512×512 | `graphics/app-icon-512.png` |
@@ -154,12 +154,12 @@ The recommended path is **Internal testing → Closed testing → Production**.
 
 1. Go to **Test and release → Testing → Internal testing → Create new release**.
 2. **App signing:** accept **Play App Signing**. Google manages the app signing key, and `upload-keystore.jks` stays your upload key.
-3. Upload `release/voxpilot-1.0.2-3.aab`.
-4. **Release name:** `1.0.0 (1)`
+3. Upload `release/voxpilot-1.0.3-4.aab`.
+4. **Release name:** `1.0.3 (4)`
 5. **Release notes:**
    ```
    <en-US>
-   First release of the VoxPilot mobile app: dashboard, calls with transcripts and AI insights, leads pipeline, campaigns, contacts, WhatsApp, analytics and notifications for your VoxPilot workspace.
+   The Team screen now shows how many seats your plan includes and how many are in use, and tells you when the team is full. The app version is shown in More and Profile.
    </en-US>
    ```
 6. Add testers (your Google accounts), save and roll out. Install the app from the testing link and sign in once to check it works.
@@ -168,15 +168,15 @@ The recommended path is **Internal testing → Closed testing → Production**.
 
 ## 6. Future updates
 
-1. Raise the version in `apps/mobile/pubspec.yaml` (for example `version: 1.0.1+2`). The number after `+` must always go up.
-2. Build the bundle. On Windows the project path contains `&`, so map a drive letter first:
+1. Raise the version in `apps/mobile/pubspec.yaml` (for example `version: 1.0.4+5`). The number after `+` must always go up.
+2. Build the bundle. On Windows the project path contains `&`, and a release build fails both from that path and from a `subst` drive (`parent is null`). Copy the app to a plain folder and build there:
    ```
-   subst V: "F:\DI_Local_Project\VoxPilot - AI Voice Calling Agents, Lead Generation & CRM SaaS Platform"
-   cd V:\apps\mobile
+   robocopy apps\mobile C:\build\mobile_app /MIR /XD build .dart_tool
+   cd C:\build\mobile_app
    flutter build appbundle --release
-   subst V: /D
+   flutter build apk --release
    ```
-3. Upload `apps/mobile/build/app/outputs/bundle/release/app-release.aab` as a new release.
+3. Copy `build\app\outputs\bundle\release\app-release.aab` to `release/voxpilot-<version>-<code>.aab` (and the APK the same way), then upload the bundle as a new release.
 
 `apps/mobile/android/key.properties` points at the key in this folder. If you move the folder, update `storeFile` in that file.
 
