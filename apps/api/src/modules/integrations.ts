@@ -11,7 +11,7 @@ import { parseIpRule } from '../lib/ip-allowlist';
 import { assertPublicUrl, SsrfError } from '../lib/ssrf';
 import { addDays } from '../lib/time';
 import { requirePermission, requireTenant, tid } from '../middleware/auth';
-import { paged, pagination, parse } from '../middleware/http';
+import { paged, pagination, parse, parsePatch } from '../middleware/http';
 import { enqueue } from '../queue/queue';
 import { audit } from '../services/audit';
 import { emitEvent } from '../services/events';
@@ -289,7 +289,7 @@ integrationsRouter.post('/workflows', requireUser, requirePermission('workflows.
 integrationsRouter.patch('/workflows/:id', requireUser, requirePermission('workflows.manage'), async (req, res) => {
   const [wf] = await db.select().from(workflows).where(and(eq(workflows.id, String(req.params.id)), eq(workflows.tenantId, tid(req))));
   if (!wf) throw notFound('Workflow');
-  const input = parse(workflowSchema.partial(), req.body);
+  const input = parsePatch(workflowSchema.partial(), req.body);
   const definitionChanged = input.conditions !== undefined || input.actions !== undefined || input.match !== undefined || input.trigger !== undefined;
   if (input.actions) await validateActions(input.actions);
   const def = wf.definition as any;

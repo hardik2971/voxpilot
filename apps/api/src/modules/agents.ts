@@ -30,7 +30,7 @@ import { encrypt } from '../lib/crypto';
 import { AppError, badRequest, notFound } from '../lib/errors';
 import { normalizePhone } from '../lib/phone';
 import { requirePermission, requireTenant, tid } from '../middleware/auth';
-import { paged, pagination, parse } from '../middleware/http';
+import { paged, pagination, parse, pickSent } from '../middleware/http';
 import { audit } from '../services/audit';
 import { assertWithinLimit } from '../services/limits';
 import { withIdempotency } from '../services/idempotency';
@@ -69,16 +69,7 @@ async function loadAgent(tenantId: string, id: string) {
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
-/**
- * zod's `.partial()` still applies field defaults, so a parsed partial config contains every key.
- * Keep only the paths the client actually sent (validated values from `parsed`, shape from `raw`).
- */
-export function pickSent(parsed: unknown, raw: unknown): unknown {
-  if (!isPlainObject(parsed) || !isPlainObject(raw)) return parsed;
-  const out: Record<string, unknown> = {};
-  for (const k of Object.keys(raw)) if (k in parsed) out[k] = pickSent(parsed[k], raw[k]);
-  return out;
-}
+export { pickSent };
 
 /** Deep-merge a partial config into the current one: objects merge key by key, arrays and scalars replace. */
 export function deepMergeConfig(current: unknown, patch: unknown): unknown {

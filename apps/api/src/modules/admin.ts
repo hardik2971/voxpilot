@@ -55,7 +55,7 @@ import {
 import { decryptJson, encryptJson, secretHint } from '../lib/crypto';
 import { AppError, badRequest, conflict, notFound } from '../lib/errors';
 import { requirePlatform } from '../middleware/auth';
-import { paged, pagination, parse } from '../middleware/http';
+import { paged, pagination, parse, parsePatch } from '../middleware/http';
 import { openAiHealth } from '../providers/llm';
 import { TwilioProvider } from '../providers/telephony/twilio';
 import { PlivoProvider } from '../providers/telephony/plivo';
@@ -291,7 +291,7 @@ adminRouter.post('/admin/plans', superOnly, async (req, res) => {
   res.status(201).json(p);
 });
 adminRouter.patch('/admin/plans/:id', superOnly, async (req, res) => {
-  const input = parse(planSchema.partial(), req.body);
+  const input = parsePatch(planSchema.partial(), req.body);
   const [p] = await db.update(plans).set({ ...input, updatedAt: new Date() }).where(eq(plans.id, String(req.params.id))).returning();
   if (!p) throw notFound('Plan');
   await audit(req, 'admin.plan_updated', { type: 'plan', id: p.id, tenantId: null }, { fields: Object.keys(input) });
@@ -316,7 +316,7 @@ adminRouter.post('/admin/credit-packages', superOnly, async (req, res) => {
   res.status(201).json(p);
 });
 adminRouter.patch('/admin/credit-packages/:id', superOnly, async (req, res) => {
-  const input = parse(creditPackageSchema.partial(), req.body);
+  const input = parsePatch(creditPackageSchema.partial(), req.body);
   const [p] = await db.update(creditPackages).set({ ...input, updatedAt: new Date() }).where(eq(creditPackages.id, String(req.params.id))).returning();
   if (!p) throw notFound('Package');
   await audit(req, 'admin.package_updated', { type: 'credit_package', id: p.id, tenantId: null });

@@ -8,7 +8,7 @@ import { badRequest, conflict, forbidden, notFound } from '../lib/errors';
 import { randomToken, sha256 } from '../lib/crypto';
 import { addDays } from '../lib/time';
 import { requirePermission, requireTenant, tid } from '../middleware/auth';
-import { paged, pagination, parse } from '../middleware/http';
+import { paged, pagination, parse, parsePatch } from '../middleware/http';
 import { audit } from '../services/audit';
 import { getBalance } from '../services/credits';
 import { sendEmail } from '../services/email';
@@ -44,7 +44,7 @@ tenantsRouter.get('/tenants/current', async (req, res) => {
 });
 
 tenantsRouter.patch('/tenants/current', requirePermission('tenant.manage'), async (req, res) => {
-  const input = parse(updateTenantSchema, req.body);
+  const input = parsePatch(updateTenantSchema, req.body);
   const [t] = await db.select().from(tenants).where(eq(tenants.id, tid(req)));
   if (!t) throw notFound('Workspace');
   if ((input.compliance || input.recordingPolicy) && !req.auth!.permissions.has('compliance.manage')) throw forbidden('Compliance settings require the compliance permission');

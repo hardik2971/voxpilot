@@ -8,7 +8,7 @@ import { toCsv } from '../lib/csv';
 import { badRequest, conflict, notFound } from '../lib/errors';
 import { normalizePhone } from '../lib/phone';
 import { requirePermission, requireTenant, tid } from '../middleware/auth';
-import { paged, pagination, parse } from '../middleware/http';
+import { paged, pagination, parse, parsePatch } from '../middleware/http';
 import { audit } from '../services/audit';
 import { emitEvent } from '../services/events';
 import { assertWithinLimit, getPlanForTenant, usageCount } from '../services/limits';
@@ -110,7 +110,7 @@ contactsRouter.get('/contacts/:id', requirePermission('contacts.view'), async (r
 contactsRouter.patch('/contacts/:id', requirePermission('contacts.manage'), async (req, res) => {
   const [c] = await db.select().from(contacts).where(and(eq(contacts.id, String(req.params.id)), eq(contacts.tenantId, tid(req))));
   if (!c) throw notFound('Contact');
-  const input = parse(updateContactSchema, req.body);
+  const input = parsePatch(updateContactSchema, req.body);
   const patch: Partial<typeof contacts.$inferInsert> = { updatedAt: new Date() };
   if (input.phone) {
     const phone = normalizePhone(input.phone, input.country ?? c.country ?? (await tenantCountry(tid(req))));

@@ -5,7 +5,7 @@ import { db } from '../db/client';
 import { agents, callInsights, calls, campaignContacts, campaignEvents, campaigns, contacts, phoneNumbers, suppressionEntries, tenants } from '../db/schema';
 import { badRequest, conflict, notFound } from '../lib/errors';
 import { requirePermission, requireTenant, tid } from '../middleware/auth';
-import { paged, pagination, parse } from '../middleware/http';
+import { paged, pagination, parse, parsePatch } from '../middleware/http';
 import { audit } from '../services/audit';
 import { getBalance } from '../services/credits';
 import { emitEvent } from '../services/events';
@@ -149,9 +149,12 @@ campaignsRouter.get('/campaigns/:id', requirePermission('campaigns.view'), async
 
 campaignsRouter.patch('/campaigns/:id', requirePermission('campaigns.manage'), async (req, res) => {
   const c = await loadCampaign(tid(req), String(req.params.id));
-  const input = parse(updateCampaignSchema, req.body);
+  const input = parsePatch(updateCampaignSchema, req.body);
+  // Nested settings merge into the saved ones, so sending part of the schedule or retry policy keeps the rest.
+  if (input.schedule) input.schedule = { ...(c.schedule as object), ...input.schedule } as typeof input.schedule;
+  if (input.retry) input.retry = { ...(c.retry as object), ...input.retry } as typeof input.retry;
   if (['completed', 'cancelled'].includes(c.status)) throw badRequest(`A ${c.status} campaign cannot be edited`);
-  if (c.status === 'running' && (input.agentId || input.type)) throw badRequest('Pause the campaign before changing its agent or type');
+  if (c.status === 'running' && ((input.agentId && input.agentId !== c.agentId) || (input.type && input.type !== c.type))) throw badRequest('Pause the campaign before changing its agent or type');
   if (input.agentId) {
     const [agent] = await db.select().from(agents).where(and(eq(agents.id, input.agentId), eq(agents.tenantId, tid(req))));
     if (!agent) throw badRequest('Select one of your agents');

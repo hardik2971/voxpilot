@@ -14,6 +14,27 @@ export function parse<T extends z.ZodTypeAny>(schema: T, data: unknown): z.infer
   return r.data;
 }
 
+const isPlainObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/**
+ * zod's `.partial()` still applies field defaults, so a parsed partial body contains every key that has a default.
+ * Keep only the paths the client actually sent (validated values from `parsed`, shape from `raw`).
+ */
+export function pickSent(parsed: unknown, raw: unknown): unknown {
+  if (!isPlainObject(parsed) || !isPlainObject(raw)) return parsed;
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(raw)) if (k in parsed) out[k] = pickSent(parsed[k], raw[k]);
+  return out;
+}
+
+/**
+ * `parse` for PATCH bodies: validates, then drops the values zod filled in from defaults for keys the client
+ * did not send, so an edit of one field never resets the others.
+ */
+export function parsePatch<T extends z.ZodTypeAny>(schema: T, data: unknown): z.infer<T> {
+  return pickSent(parse(schema, data), data) as z.infer<T>;
+}
+
 export function requestId(req: Request, res: Response, next: NextFunction) {
   const incoming = req.get('x-request-id');
   req.requestId = incoming && /^[\w-]{6,64}$/.test(incoming) ? incoming : crypto.randomUUID();
