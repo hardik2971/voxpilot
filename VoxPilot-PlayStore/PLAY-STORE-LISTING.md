@@ -6,8 +6,8 @@ This guide covers everything needed to publish the VoxPilot app on Google Play. 
 
 | Item | File |
 |---|---|
-| App bundle to upload | `release/voxpilot-1.0.3-4.aab` (package `com.infidec.voxpilot`, version 1.0.3, code 4, target API 36). Older: 1.0.2-3, 1.0.1-2, 1.0.0-1 |
-| Installable APK (testing / direct install) | `release/voxpilot-1.0.3-4.apk` |
+| App bundle to upload | `release/voxpilot-1.0.4-5.aab` (package `com.infidec.voxpilot`, version 1.0.4, code 5, target API 36). Older: 1.0.3-4, 1.0.2-3, 1.0.1-2, 1.0.0-1 |
+| Installable APK (testing / direct install) | `release/voxpilot-1.0.4-5.apk` |
 | Upload key (KEEP SAFE) | `keys/upload-keystore.jks` + `keys/key.properties` (passwords) |
 | Reviewer login | `review-login.txt` |
 | App icon 512×512 | `graphics/app-icon-512.png` |
@@ -116,7 +116,7 @@ A VoxPilot account is required. Create a workspace at voxpilot-infidec.web.app.
 | **Financial features** | No financial features. Billing happens on the website, and the app only shows the balance. |
 | **Health** | No health features |
 | **Data safety** | See section 4 |
-| **Account deletion** | URL `https://voxpilot-infidec.web.app/contact` with the text: "Email support from your account address and ask to delete your account; we delete it and its data within 30 days." (See the note at the end of this file.) |
+| **Account deletion** | In the app: **Profile & settings → Delete account**. Web link: `https://voxpilot-infidec.web.app/delete-account` (explains the steps; the account is deleted at once, a workspace with no other members is erased with all its data after 30 days). |
 
 **App access instructions** (copy the login from `review-login.txt`):
 ```
@@ -133,7 +133,7 @@ This is a demo workspace (VoxPilot Review Demo) with sample contacts. Tabs: Home
 
 - **Does your app collect or share any of the required user data types?** Yes
 - **Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS only)
-- **Do you provide a way for users to request that their data is deleted?** Yes (by email, see account deletion)
+- **Do you provide a way for users to request that their data is deleted?** Yes: in the app (Profile & settings → Delete account) and at `https://voxpilot-infidec.web.app/delete-account`
 
 **Data types.** Every type below is **collected, not shared**. "Optional" means **required** for the core purpose, and the purpose is always **App functionality** and **Account management**.
 
@@ -154,12 +154,12 @@ The recommended path is **Internal testing → Closed testing → Production**.
 
 1. Go to **Test and release → Testing → Internal testing → Create new release**.
 2. **App signing:** accept **Play App Signing**. Google manages the app signing key, and `upload-keystore.jks` stays your upload key.
-3. Upload `release/voxpilot-1.0.3-4.aab`.
-4. **Release name:** `1.0.3 (4)`
+3. Upload `release/voxpilot-1.0.4-5.aab`.
+4. **Release name:** `1.0.4 (5)`
 5. **Release notes:**
    ```
    <en-US>
-   The Team screen now shows how many seats your plan includes and how many are in use, and tells you when the team is full. The app version is shown in More and Profile.
+   You can now delete your account in the app: Profile & settings > Delete account. The Team screen shows how many seats your plan includes and how many are in use.
    </en-US>
    ```
 6. Add testers (your Google accounts), save and roll out. Install the app from the testing link and sign in once to check it works.
@@ -182,5 +182,5 @@ The recommended path is **Internal testing → Closed testing → Production**.
 
 ## Before you submit: fix on the live site
 
-- **Support email.** The live Contact page shows the placeholder `support@voxpilot.local`. Set a real address in **Super Admin → Platform Settings → Branding → Support email**. Reviewers and the account-deletion link depend on it.
-- **Account deletion.** The app has no self-service "delete account" button, so deletion is handled by email. Make sure someone answers those requests.
+- **Support email.** Check that the Contact page shows a real address, not the placeholder `support@voxpilot.local` (set it in **Super Admin → Platform Settings → Branding → Support email**). Reviewers use it.
+- **Account deletion.** Users delete their account in the app (Profile & settings → Delete account) or on the web (Settings → Profile & security). The public page `/delete-account` is the link Google asks for. Requests that still arrive by email can be handled by signing in as that user or by a Super Admin.

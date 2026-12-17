@@ -89,7 +89,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
   <a href="#overview"><img src="assets/brand/logo-horizontal-light.svg" alt="VoxPilot — AI Voice &amp; Lead Intelligence" /></a>
-  <span class="ver">Documentation · v1.4.1 · Mobile App 1.0.3</span>
+  <span class="ver">Documentation · v1.4.2 · Mobile App 1.0.4</span>
 </header>
 
 <div class="layout">
@@ -122,6 +122,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
   <a href="#billing">Billing &amp; credits</a>
   <a href="#team">Team</a>
   <a href="#settings">Settings</a>
+      <a href="#account-deletion">Deleting an account</a>
   <div class="grp">New in v1.1</div>
   <a href="#flow-agents">Flow &amp; incoming agents</a>
   <a href="#voice-engines">Voice engines &amp; SIP</a>
@@ -168,7 +169,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
     <div class="card"><h4>Android app (Flutter)</h4><p>Companion app for workspace users in <code>mobile_app/</code>: dashboard, calls, leads, campaigns, agents, contacts, WhatsApp and more. Android only.</p></div>
     <div class="card"><h4>Brand kit</h4><p>Logo set (SVG/PNG), app icon, favicon and social card in <code>brand/</code>.</p></div>
     <div class="card"><h4>Deployment kit</h4><p>Ubuntu script, PM2 config, Nginx config, Dockerfile and docker-compose.</p></div>
-    <div class="card"><h4>Tests &amp; docs</h4><p>294 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
+    <div class="card"><h4>Tests &amp; docs</h4><p>301 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
   </div>
   <figure><img src="assets/screens/public-landing.png" alt="VoxPilot marketing landing page" loading="lazy" /><figcaption>Public landing page (included, fully responsive).</figcaption></figure>
 </section>
@@ -407,9 +408,9 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d --build</code><
     <li><b>Calls</b>: search and filters, call detail with AI insights, transcript, recording player and timeline; live transcript and ending a live call.</li>
     <li><b>Leads &amp; CRM</b>: pipeline by stage with hot/warm/cold filters, moving leads between stages, appointments and tasks.</li>
     <li><b>Campaigns</b>: progress, live calls and results; start, pause, resume, cancel; create a new campaign.</li>
-    <li><b>More</b>: AI agents (detail, publish, test chat), voice library, forms, contacts, WhatsApp inbox, analytics, knowledge base, website widgets, phone numbers, billing, team (with seat usage and invitations), business verification (KYC), notifications, profile, light/dark theme and workspace switcher.</li>
+    <li><b>More</b>: AI agents (detail, publish, test chat), voice library, forms, contacts, WhatsApp inbox, analytics, knowledge base, website widgets, phone numbers, billing, team (with seat usage and invitations), business verification (KYC), notifications, profile (edit name, change password, sign out everywhere, <b>delete account</b>), light/dark theme and workspace switcher.</li>
   </ul>
-  <p>This guide describes <b>Mobile App 1.0.3</b> (<code>version: 1.0.3+4</code> in <code>pubspec.yaml</code>). The app reads its version from the build, so the <b>More</b> tab footer and <b>Profile → Version</b> always show the version you built; there is no version text to edit in the code.</p>
+  <p>This guide describes <b>Mobile App 1.0.4</b> (<code>version: 1.0.4+5</code> in <code>pubspec.yaml</code>). The app reads its version from the build, so the <b>More</b> tab footer and <b>Profile → Version</b> always show the version you built; there is no version text to edit in the code.</p>
   <h3>1. Install the tools</h3>
   <ol>
     <li>Install <b>Flutter 3.41 or newer</b> (stable) from <a href="https://docs.flutter.dev/get-started/install">docs.flutter.dev</a> and run <code>flutter doctor</code> until the Android section is green.</li>
@@ -438,10 +439,10 @@ dart run flutter_native_splash:create</code></pre></div></li>
     <li>Create an upload key (keep it and its passwords safe — you need it for every update):
       <div class="pre"><pre><code>keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload</code></pre></div></li>
     <li>Copy <code>android/key.properties.example</code> to <code>android/key.properties</code> and fill in the path and passwords. <code>key.properties</code> and <code>*.jks</code> must never be shared or committed. Without this file, release builds are signed with the debug key, which Google Play rejects.</li>
-    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release, e.g. <code>1.0.3+4</code> → <code>1.0.4+5</code> (the number after <code>+</code> must always increase; the app shows the new version automatically), then build:
+    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release, e.g. <code>1.0.4+5</code> → <code>1.0.5+6</code> (the number after <code>+</code> must always increase; the app shows the new version automatically), then build:
       <div class="pre"><pre><code>flutter build appbundle --release --dart-define=API_BASE_URL=https://app.yourdomain.com
 # output: build/app/outputs/bundle/release/app-release.aab</code></pre></div></li>
-    <li>Upload the <code>.aab</code> in Google Play Console. The app declares only the <code>INTERNET</code> permission; photos and files (business verification documents, knowledge uploads) are chosen through Android's system camera, photo and file pickers only when the user attaches one. For the Data safety form declare the account data your platform stores (name, e-mail, phone numbers of contacts, messages) and the photos/files users upload as collected for app functionality and encrypted in transit. Give Google's reviewers a demo login on your server (App content → App access).</li>
+    <li>Upload the <code>.aab</code> in Google Play Console. The app declares only the <code>INTERNET</code> permission; photos and files (business verification documents, knowledge uploads) are chosen through Android's system camera, photo and file pickers only when the user attaches one. For the Data safety form declare the account data your platform stores (name, e-mail, phone numbers of contacts, messages) and the photos/files users upload as collected for app functionality and encrypted in transit. Give Google's reviewers a demo login on your server (App content → App access). For <b>Data safety → Data deletion</b>, answer that users can delete their account in the app (<b>Profile &amp; settings → Delete account</b>) and give your site's <code>https://app.yourdomain.com/delete-account</code> page as the deletion web link (see <a href="#account-deletion">Deleting an account</a>).</li>
   </ol>
   <h3>Quality checks</h3>
   <div class="pre"><pre><code>flutter analyze   # must report "No issues found!"
@@ -657,7 +658,7 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
     <li><b>Workspace</b> — name, timezone, country, industry, website, low-credit alert threshold.</li>
     <li><b>Compliance</b> — permitted destination countries, local calling hours, consent requirement, AI and recording disclosure messages, DNC review and terms acknowledgement.</li>
     <li><b>Recording &amp; retention</b> — recording on/off, consent requirement, recording and transcript retention days.</li>
-    <li><b>Profile &amp; security</b> — name, password change, active sessions, sign out of all devices.</li>
+    <li><b>Profile &amp; security</b> — name, password change, active sessions, sign out of all devices and <b>Delete account</b> (see below).</li>
     <li><b>Workspaces</b> — switch or create workspaces.</li>
     <li><b>Audit log</b> — privileged actions and sensitive-data access.</li>
   </ul>
@@ -668,6 +669,24 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
     <figure><img src="assets/screens/app-settings-storage.png" alt="Storage settings" loading="lazy" /><figcaption>Bring-your-own bucket for recordings.</figcaption></figure>
     <figure><img src="assets/screens/app-agent-call-settings.png" alt="Agent call settings" loading="lazy" /><figcaption>Agent call settings: booking rules, background sound, realtime model and reasoning effort.</figcaption></figure>
   </div>
+</section>
+
+<section id="account-deletion">
+  <h2>Deleting an account</h2>
+  <p>Every user can delete their own account, as app stores and privacy laws require. There is no setting to switch it off.</p>
+  <ul>
+    <li><b>Web:</b> Settings → <b>Profile &amp; security</b> → <b>Delete my account…</b>, then the password and the word <code>DELETE</code>.</li>
+    <li><b>Mobile app:</b> More → tap your name (<b>Profile &amp; settings</b>) → <b>Delete account</b>, then the password and <code>DELETE</code>.</li>
+    <li><b>Public page:</b> <code>/delete-account</code> explains the steps without signing in (linked in the website footer). Use its full address as the account-deletion link in Google Play's Data safety form.</li>
+  </ul>
+  <p>Before anything is deleted, the user sees exactly what will happen to each of their workspaces:</p>
+  <table>
+    <tr><th>Situation</th><th>What happens</th></tr>
+    <tr><td>Other members remain and someone else is an owner (or the user is not an owner)</td><td>The user leaves the workspace. The workspace and the records the user created (contacts, calls, agents…) stay; they are just no longer linked to that person. The other members get a notification.</td></tr>
+    <tr><td>The user is the <b>only owner</b> and other members remain</td><td>Deletion is refused until another member is made an owner (Team → change role) or the other members are removed.</td></tr>
+    <tr><td>The user is the <b>only member</b></td><td>The workspace is <b>closed</b> at once: calls, campaigns and the website widget stop and any subscription is cancelled. After <b>30 days</b> the maintenance job erases it with all its data and files (recordings, documents, knowledge uploads, on local disk, the platform bucket and the workspace's own bucket). Its phone numbers go back to the platform pool for the Super Admin to release or reassign.</td></tr>
+  </table>
+  <p>The account itself (sign-in, sessions, personal notifications, memberships) is removed straight away, and a confirmation e-mail is sent. Within the 30 days the Super Admin can reopen a closed workspace (<b>Tenants → workspace → Status &amp; plan → Active</b>), which cancels the erase. Super Admin accounts cannot be deleted from the app; remove the platform role on the server first.</p>
 </section>
 
 <!-- ============================================================ FLOW AGENTS -->
@@ -846,7 +865,7 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
   <div class="table-wrap"><table>
     <tr><th>Screen</th><th>What you can do</th></tr>
     <tr><td>Overview</td><td>Tenants, users, MRR, revenue, calls, minutes, failures, live calls, charts, queue health, provider and system status.</td></tr>
-    <tr><td>Tenants / Tenant detail</td><td>Search and filter; view usage, subscriptions, ledger, payments, members; change status or plan (reason required); adjust credits; start a support session.</td></tr>
+    <tr><td>Tenants / Tenant detail</td><td>Search and filter; view usage, subscriptions, ledger, payments, members; change status or plan (reason required); adjust credits; start a support session. A workspace closed because its last member deleted their account shows the date it will be erased; setting it back to Active cancels the erase.</td></tr>
     <tr><td>Users</td><td>Look up users and memberships; enable/disable; set platform roles.</td></tr>
     <tr><td>Plans &amp; Pricing</td><td>Create/edit plans: prices, included credits, limits (-1 = unlimited), features, trial days, visibility.</td></tr>
     <tr><td>Credit Packages</td><td>Create/edit/deactivate packs and bonuses.</td></tr>
@@ -922,7 +941,7 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <!-- ============================================================ TESTING -->
 <section id="testing">
   <h2>Testing</h2>
-  <div class="pre"><pre><code>npm test                         # 294 unit + integration tests (in-memory Postgres, no setup needed)
+  <div class="pre"><pre><code>npm test                         # 301 unit + integration tests (in-memory Postgres, no setup needed)
 node scripts/e2e-smoke.mjs       # browser smoke test of 74 pages and endpoints (requires npm run dev + Chrome/Edge)
 node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <p>The integration suite covers authentication and refresh-token theft detection, cross-tenant access, RBAC and API-key scopes, credit reservation/settlement idempotency, forged and replayed payment webhooks, duplicate call callbacks, the compliance launch gate and a full campaign → call → settlement run, pause behaviour, signed recording URLs, tenant-scoped knowledge retrieval, SSRF, CSV import validation and formula-safe exports — plus flow execution and validation, realtime media-stream tokens and bridges, Plivo / OpenAI SIP signatures, SIP trunk isolation, widget origin allowlists and sessions, keyword extraction and PDF exports, forms routing, Google OAuth and two-way sync, WhatsApp 24-hour window and webhook signatures, plugins, moderation, SEO and i18n, API-key IP allowlists, rate limits, call trigger/hang-up and KYC review.</p>
@@ -977,13 +996,22 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 <!-- ============================================================ AI DISCLOSURE -->
 <section id="ai-disclosure">
   <h2>Use of AI tools</h2>
-  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 294 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
+  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 301 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
   <p><b>What the product does with AI:</b> VoxPilot is an AI voice-agent platform. Its AI features call the providers you connect with <b>your own API keys</b> (OpenAI for reasoning, summaries, embeddings and realtime voice; ElevenLabs for voices). Without keys it uses a built-in offline engine and local embeddings, so it runs without any paid AI service. Calls to these providers are billed to you by the provider (see <a href="#costs">Third-party services &amp; additional costs</a>).</p>
 </section>
 
 <!-- ============================================================ CHANGELOG -->
 <section id="changelog">
   <h2>Changelog</h2>
+  <h4>v1.4.2 — delete account and Mobile App 1.0.4 (17 December 2026)</h4>
+  <ul>
+    <li>Users can delete their own account: Settings → Profile &amp; security on the web, Profile &amp; settings → Delete account in the app. Password and the word DELETE are required, and a preview shows what happens to each workspace (see <a href="#account-deletion">Deleting an account</a>).</li>
+    <li>A workspace whose only member deletes their account is closed at once and erased with all its data and files after 30 days; the Super Admin sees the erase date and can reopen it before then. The only owner of a workspace with other members must hand over ownership first.</li>
+    <li>New public <code>/delete-account</code> page (footer link) for the Google Play Data safety form; the Privacy Policy points to it.</li>
+    <li>Mobile App 1.0.4: Delete account on the Profile screen.</li>
+    <li>The Ubuntu update script now waits up to 30 seconds for the API to start before reporting its health.</li>
+    <li>301 automated tests (7 new account-deletion tests).</li>
+  </ul>
   <h4>v1.4.1 — team seat limits and Mobile App 1.0.3 (9 December 2026)</h4>
   <ul>
     <li>Team seat limits are enforced by the server: open invitations hold a seat, accepting an invitation and reactivating a member re-check the limit (safe against simultaneous accepts), and no account is created when a workspace is full.</li>
@@ -1050,7 +1078,7 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 </section>
 </main>
 </div>
-<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.1 · Mobile App 1.0.3</footer>
+<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.2 · Mobile App 1.0.4</footer>
 <div id="lightbox" role="dialog" aria-label="Screenshot preview"><img alt="" /></div>
 <script>
 (function(){

@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-/// The installed app's version as built from `pubspec.yaml` (`version: 1.0.3+4` → "1.0.3 (4)").
+/// The installed app's version as built from `pubspec.yaml` (`version: 1.0.4+5` → "1.0.4 (5)").
 /// Read from the platform, so screens never need a hard-coded version string.
 final Future<String> appVersion = PackageInfo.fromPlatform().then((i) => i.buildNumber.isEmpty ? i.version : '${i.version} (${i.buildNumber})');
 
