@@ -168,7 +168,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
     <div class="card"><h4>Android app (Flutter)</h4><p>Companion app for workspace users in <code>mobile_app/</code>: dashboard, calls, leads, campaigns, agents, contacts, WhatsApp and more. Android only.</p></div>
     <div class="card"><h4>Brand kit</h4><p>Logo set (SVG/PNG), app icon, favicon and social card in <code>brand/</code>.</p></div>
     <div class="card"><h4>Deployment kit</h4><p>Ubuntu script, PM2 config, Nginx config, Dockerfile and docker-compose.</p></div>
-    <div class="card"><h4>Tests &amp; docs</h4><p>288 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
+    <div class="card"><h4>Tests &amp; docs</h4><p>294 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
   </div>
   <figure><img src="assets/screens/public-landing.png" alt="VoxPilot marketing landing page" loading="lazy" /><figcaption>Public landing page (included, fully responsive).</figcaption></figure>
 </section>
@@ -922,7 +922,7 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <!-- ============================================================ TESTING -->
 <section id="testing">
   <h2>Testing</h2>
-  <div class="pre"><pre><code>npm test                         # 288 unit + integration tests (in-memory Postgres, no setup needed)
+  <div class="pre"><pre><code>npm test                         # 294 unit + integration tests (in-memory Postgres, no setup needed)
 node scripts/e2e-smoke.mjs       # browser smoke test of 74 pages and endpoints (requires npm run dev + Chrome/Edge)
 node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <p>The integration suite covers authentication and refresh-token theft detection, cross-tenant access, RBAC and API-key scopes, credit reservation/settlement idempotency, forged and replayed payment webhooks, duplicate call callbacks, the compliance launch gate and a full campaign → call → settlement run, pause behaviour, signed recording URLs, tenant-scoped knowledge retrieval, SSRF, CSV import validation and formula-safe exports — plus flow execution and validation, realtime media-stream tokens and bridges, Plivo / OpenAI SIP signatures, SIP trunk isolation, widget origin allowlists and sessions, keyword extraction and PDF exports, forms routing, Google OAuth and two-way sync, WhatsApp 24-hour window and webhook signatures, plugins, moderation, SEO and i18n, API-key IP allowlists, rate limits, call trigger/hang-up and KYC review.</p>
@@ -977,7 +977,7 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 <!-- ============================================================ AI DISCLOSURE -->
 <section id="ai-disclosure">
   <h2>Use of AI tools</h2>
-  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 288 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
+  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 294 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
   <p><b>What the product does with AI:</b> VoxPilot is an AI voice-agent platform. Its AI features call the providers you connect with <b>your own API keys</b> (OpenAI for reasoning, summaries, embeddings and realtime voice; ElevenLabs for voices). Without keys it uses a built-in offline engine and local embeddings, so it runs without any paid AI service. Calls to these providers are billed to you by the provider (see <a href="#costs">Third-party services &amp; additional costs</a>).</p>
 </section>
 
@@ -990,7 +990,8 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
     <li>A workspace cannot switch itself to a plan with fewer seats than its active members. Plan changes it did not choose (cancellation, non-renewal, Super Admin) keep everyone and send an “over seat limit” notification.</li>
     <li>The Team page (web and mobile) shows seats used and held by invitations, and disables Invite / Reactivate when no seat is free.</li>
     <li>Mobile App 1.0.3: seat usage on the Team screen, the member list refreshes after an invitation, and the app shows its real version (read from the build) on More and Profile.</li>
-    <li>288 automated tests (7 new seat-limit tests).</li>
+    <li>Editing one field no longer resets others: changing a contact's tag, stage or notes keeps its name; editing a campaign keeps its schedule, limits and goal, and a running campaign's settings can be saved; one compliance setting keeps allowed countries, calling hours and the terms; plan, credit-package and automation edits keep their other fields.</li>
+    <li>294 automated tests (7 new seat-limit tests, 6 new partial-edit tests).</li>
   </ul>
   <h4>v1.4.0 — demo logins, popups and Mobile App 1.0.2</h4>
   <ul>

@@ -57,7 +57,7 @@ brand             logo set (SVG + PNG), app icon, social card
 | `npm run build` / `npm start` | Production build; API serves the web app when `SERVE_WEB=true` |
 | `npm run start:worker` | Separate worker process (PostgreSQL deployments) |
 | `npm run db:migrate` · `db:seed` · `db:reset` | Schema, demo data (`-- --force` rebuilds), wipe (dev only) |
-| `npm test` | 288 unit + integration tests (tenant isolation, RBAC, ledger idempotency, webhook forgery/replay, SSRF, campaign E2E…) |
+| `npm test` | 294 unit + integration tests (tenant isolation, RBAC, ledger idempotency, webhook forgery/replay, SSRF, campaign E2E…) |
 | `npm run typecheck` | Strict TypeScript across all packages |
 | `node scripts/e2e-smoke.mjs` | Headless-Chrome smoke test of 74 screens and endpoints (+ screenshots, `--mobile`) |
 | `npm run brand` | Re-render logo PNGs / social card from SVG |
