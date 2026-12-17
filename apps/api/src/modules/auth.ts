@@ -5,6 +5,7 @@ import { and, asc, eq, gt, isNull } from 'drizzle-orm';
 import {
   acceptInvitationSchema,
   changePasswordSchema,
+  deleteAccountSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -23,6 +24,7 @@ import { addDays } from '../lib/time';
 import { requireAuth, signAccessToken } from '../middleware/auth';
 import { parse } from '../middleware/http';
 import { audit } from '../services/audit';
+import { deleteAccount, planAccountDeletion } from '../services/account-deletion';
 import { grantCredits } from '../services/credits';
 import { sendEmail } from '../services/email';
 import { assertSeatAvailable } from '../services/limits';
@@ -293,6 +295,24 @@ authRouter.post('/change-password', requireAuth, async (req, res) => {
   await db.update(users).set({ passwordHash: await bcrypt.hash(input.newPassword, BCRYPT_COST), updatedAt: new Date() }).where(eq(users.id, user.id));
   await audit(req, 'auth.password_changed', { type: 'user', id: user.id });
   res.json({ ok: true });
+});
+
+// ---- Delete my account (self-service; required by Google Play)
+/** What deleting the account would do: workspaces that block it, are closed, or are left. */
+authRouter.get('/account/deletion', requireAuth, async (req, res) => {
+  if (!req.auth!.userId) throw unauthorized();
+  const [user] = await db.select({ platformRole: users.platformRole }).from(users).where(eq(users.id, req.auth!.userId));
+  res.json({ ...(await planAccountDeletion(req.auth!.userId)), allowed: !user?.platformRole });
+});
+
+authRouter.post('/account/delete', requireAuth, async (req, res) => {
+  if (!req.auth!.userId || req.auth!.apiKeyId) throw forbidden('Sign in to delete your account');
+  const input = parse(deleteAccountSchema, req.body);
+  const [user] = await db.select().from(users).where(eq(users.id, req.auth!.userId));
+  if (!user || !(await bcrypt.compare(input.password, user.passwordHash))) throw badRequest('Password is incorrect');
+  const done = await deleteAccount(user.id, { ip: req.ip });
+  res.clearCookie(REFRESH_COOKIE, { path: '/api/v1/auth' });
+  res.json({ ok: true, closedWorkspaces: done.close, leftWorkspaces: done.leave, purgeAfter: done.close.length ? done.purgeAfter.toISOString() : null });
 });
 
 authRouter.patch('/profile', requireAuth, async (req, res) => {

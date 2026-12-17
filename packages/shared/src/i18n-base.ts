@@ -136,6 +136,7 @@ export const BASE_MESSAGES_EN = {
   'public.footer.terms': 'Terms of Service',
   'public.footer.privacy': 'Privacy Policy',
   'public.footer.aup': 'Acceptable Use',
+  'public.footer.deleteAccount': 'Delete your account',
   'public.footer.rights': 'All rights reserved.',
 
   // ---------------------------------------------------------------- Auth

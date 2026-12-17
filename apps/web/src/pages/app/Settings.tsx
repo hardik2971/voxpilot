@@ -9,6 +9,7 @@ import { useAuth, type Session } from '../../lib/auth';
 import { useTenant, type TenantInfo } from '../../lib/hooks';
 import { RolesPanel } from './team-roles';
 import { StoragePanel } from './settings-storage';
+import { DeleteAccountCard } from './settings-delete-account';
 import { cn, fmtDateTime, fmtRelative, titleCase } from '../../lib/format';
 import { Badge, Button, Callout, Card, CardHeader, Checkbox, DataTable, EmptyState, ErrorState, Field, Input, PageHeader, Pagination, PermissionDenied, Select, Skeleton, Switch, Tabs, Textarea, useConfirm, type Column } from '../../components/ui';
 
@@ -423,6 +424,7 @@ function ProfileTab() {
           </ul>
         )}
       </Card>
+      <DeleteAccountCard />
     </div>
   );
 }

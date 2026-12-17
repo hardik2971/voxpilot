@@ -79,6 +79,13 @@ export default function AdminTenantDetail() {
           </>
         }
       />
+      {t.purgeAfter && (
+        <div className="mb-6">
+          <Callout tone="red" title={`Will be erased on ${fmtDate(t.purgeAfter)}`}>
+            This workspace was closed on {fmtDate(t.closedAt)} because its last member deleted their account. On {fmtDate(t.purgeAfter)} all its data and files are erased and its phone numbers return to the pool. To keep it, set its status to Active under <b>Status &amp; plan</b>; that cancels the erase.
+          </Callout>
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Available credits" value={formatNumber(t.credits.available)} icon={Coins} hint={`${formatNumber(t.credits.reserved)} reserved · ${formatNumber(t.credits.lifetimeConsumed)} consumed`} />
         <KpiCard label="Calls" value={formatNumber(t.counts.calls)} icon={PhoneCall} tone="cyan" hint={`${formatNumber(t.counts.minutes)} billable minutes`} />

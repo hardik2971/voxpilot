@@ -36,6 +36,8 @@ export interface StorageDriver {
   delete(key: string): Promise<void>;
   stream(key: string): Promise<Readable>;
   presignGet?(key: string, ttlSec: number, opts?: { contentType?: string }): string;
+  /** Deletes every object under `prefix` (must end with "/"); returns how many were removed. */
+  deletePrefix?(prefix: string): Promise<number>;
 }
 
 export class StorageNotFoundError extends Error {
@@ -85,6 +87,13 @@ export const localDriver: StorageDriver = {
     if (!fs.existsSync(file)) throw new StorageNotFoundError(`Object not found: ${key}`);
     return fs.createReadStream(file);
   },
+  async deletePrefix(prefix) {
+    const dir = safePath(prefix.replace(/\/+$/, ''));
+    if (!fs.existsSync(dir)) return 0;
+    const count = (await fs.promises.readdir(dir, { recursive: true, withFileTypes: true })).filter((e) => e.isFile()).length;
+    await fs.promises.rm(dir, { recursive: true, force: true });
+    return count;
+  },
 };
 
 export function s3Driver(client: S3Client, backend: StorageBackend, label: string): StorageDriver {
@@ -106,6 +115,12 @@ export function s3Driver(client: S3Client, backend: StorageBackend, label: strin
     delete: (key) => client.deleteObject(key),
     stream: (key) => wrapNotFound(key, async () => (await client.getObjectStream(key)).stream),
     presignGet: (key, ttlSec, opts) => client.presignGet(key, ttlSec, { contentType: opts?.contentType }),
+    async deletePrefix(prefix) {
+      assertKey(prefix);
+      const keys = await client.listKeys(prefix);
+      for (const k of keys) await client.deleteObject(k);
+      return keys.length;
+    },
   };
 }
 
@@ -220,6 +235,30 @@ async function candidates(key: string): Promise<StorageDriver[]> {
 }
 
 // ---------------------------------------------------------------- public API (backwards compatible)
+
+/**
+ * Erases every file a workspace has (`tenants/<id>/`) on the platform backends and on its own bucket.
+ * Platform/local failures throw (the caller retries later); the workspace's own bucket is best effort,
+ * since its credentials may have been revoked by the customer.
+ */
+export async function deleteTenantObjects(tenantId: string): Promise<number> {
+  if (!/^[0-9a-f-]{36}$/.test(tenantId)) throw new Error('Invalid tenant id');
+  const prefix = `tenants/${tenantId}/`;
+  let removed = 0;
+  const info = await tenantDriverInfo(tenantId);
+  if (info.driver?.deletePrefix) {
+    try {
+      removed += await info.driver.deletePrefix(prefix);
+    } catch (err) {
+      logger.warn({ err: (err as Error).message, tenantId }, "workspace bucket could not be emptied; the workspace's own files stay in its bucket");
+    }
+  }
+  for (const d of new Set([platformDriver(), localDriver])) {
+    if (d !== info.driver && d.deletePrefix) removed += await d.deletePrefix(prefix);
+  }
+  invalidateTenantStorage(tenantId);
+  return removed;
+}
 
 export async function putObject(key: string, data: Buffer | string, opts: { contentType?: string } = {}): Promise<{ key: string; sizeBytes: number; backend: StorageBackend }> {
   assertKey(key);

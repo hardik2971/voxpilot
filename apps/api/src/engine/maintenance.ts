@@ -1,8 +1,9 @@
-import { and, eq, isNull, lt, sql } from 'drizzle-orm';
+import { and, eq, isNull, lt, ne, sql } from 'drizzle-orm';
 import { db } from '../db/client';
 import { phoneNumbers, recordings, tenants, transcripts } from '../db/schema';
 import { logger } from '../lib/logger';
 import { applyLedger, expireCredits } from '../services/credits';
+import { purgeClosedWorkspaces } from '../services/account-deletion';
 import { processLocalRenewals } from '../services/billing';
 import { getSettings } from '../services/settings';
 import { deleteObject } from '../services/storage';
@@ -36,7 +37,13 @@ export async function applyRetention() {
 export async function chargeNumberRentals() {
   const settings = await getSettings();
   const month = new Date().toISOString().slice(0, 7);
-  const assigned = await db.select().from(phoneNumbers).where(and(eq(phoneNumbers.status, 'assigned'), sql`${phoneNumbers.tenantId} IS NOT NULL`));
+  // Closed workspaces are not charged while they wait to be erased.
+  const assigned = await db
+    .select({ n: phoneNumbers })
+    .from(phoneNumbers)
+    .innerJoin(tenants, eq(tenants.id, phoneNumbers.tenantId))
+    .where(and(eq(phoneNumbers.status, 'assigned'), ne(tenants.status, 'closed')))
+    .then((rows) => rows.map((r) => r.n));
   for (const n of assigned) {
     await applyLedger({
       tenantId: n.tenantId!,
@@ -58,6 +65,7 @@ export async function runMaintenance() {
     ['credit-expiry', expireCredits],
     ['renewals', processLocalRenewals],
     ['stuck-calls', reconcileStuckCalls],
+    ['closed-workspaces', purgeClosedWorkspaces],
   ] as const) {
     try {
       await fn();

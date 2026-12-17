@@ -217,7 +217,9 @@ adminRouter.patch('/admin/tenants/:tenantId', superOnly, async (req, res) => {
     const [p] = await db.select().from(plans).where(eq(plans.id, input.planId));
     if (!p) throw badRequest('Unknown plan');
   }
-  const [updated] = await db.update(tenants).set({ ...(input.status ? { status: input.status } : {}), ...(input.planId ? { planId: input.planId } : {}), updatedAt: new Date() }).where(eq(tenants.id, t.id)).returning();
+  // Reopening a workspace closed by account deletion cancels its scheduled erase.
+  const reopened = !!input.status && input.status !== 'closed' && t.status === 'closed';
+  const [updated] = await db.update(tenants).set({ ...(input.status ? { status: input.status } : {}), ...(input.planId ? { planId: input.planId } : {}), ...(reopened ? { closedAt: null, purgeAfter: null } : {}), updatedAt: new Date() }).where(eq(tenants.id, t.id)).returning();
   if (input.status === 'suspended') await db.update(campaigns).set({ status: 'paused', pauseReason: 'Workspace suspended by platform' }).where(and(eq(campaigns.tenantId, t.id), eq(campaigns.status, 'running')));
   await audit(req, 'admin.tenant_updated', { type: 'tenant', id: t.id, tenantId: t.id }, { from: { status: t.status, planId: t.planId }, to: { status: input.status, planId: input.planId }, reason: input.reason });
   if (input.status && input.status !== t.status) await notify({ tenantId: t.id, type: 'account', level: input.status === 'active' ? 'success' : 'warning', title: `Workspace status changed to ${input.status}`, body: input.reason });

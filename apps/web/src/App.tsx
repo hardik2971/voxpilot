@@ -120,6 +120,7 @@ export default function App() {
           <Route path="/terms" element={<P.Legal kind="terms" />} />
           <Route path="/privacy" element={<P.Legal kind="privacy" />} />
           <Route path="/acceptable-use" element={<P.Legal kind="aup" />} />
+          <Route path="/delete-account" element={<P.Legal kind="deletion" />} />
           <Route path="/contact" element={<P.Contact />} />
         </Route>
         <Route path="/login" element={<GuestOnly><P.Login /></GuestOnly>} />

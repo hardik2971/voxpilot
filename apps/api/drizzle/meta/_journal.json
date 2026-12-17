@@ -43,6 +43,13 @@
       "when": 1795600003000,
       "tag": "0005_devapi_storage_crawl",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797506936541,
+      "tag": "0006_account_deletion",
+      "breakpoints": true
     }
   ]
 }

@@ -3,7 +3,7 @@ import { AlertTriangle, FileText } from 'lucide-react';
 import { PublicNav } from '../../components/layout/PublicLayout';
 import { cn } from '../../lib/format';
 
-type Kind = 'terms' | 'privacy' | 'aup';
+type Kind = 'terms' | 'privacy' | 'aup' | 'deletion';
 interface Doc {
   title: string;
   intro: string;
@@ -37,7 +37,7 @@ const DOCS: Record<Kind, Doc> = {
       { id: 'subprocessors', h: '5. Subprocessors', p: ['We use carefully selected providers: telephony (Twilio, Plivo), voice synthesis (ElevenLabs), language and embedding models (OpenAI), payment processing (Stripe, PayPal, Razorpay), cloud hosting and email delivery. A current list is available on request.'] },
       { id: 'retention', h: '6. Retention', p: ['Customers set retention periods for recordings and transcripts within platform minimums. Expired items are deleted automatically unless placed on legal hold. Billing and audit records are retained as required by law.'] },
       { id: 'security', h: '7. Security', p: ['We use encryption in transit, encryption of provider credentials at rest, tenant isolation, role-based access control, rate limiting and audit logging. Staff access to customer content is time-bound, reason-coded and logged.'] },
-      { id: 'rights', h: '8. Your rights', p: ['Depending on your location you may have rights to access, correct, export, delete or restrict processing of your data, and to object to processing. If your data was uploaded by one of our customers, contact that business first; we will assist them in responding.'] },
+      { id: 'rights', h: '8. Your rights', p: ['Depending on your location you may have rights to access, correct, export, delete or restrict processing of your data, and to object to processing. If your data was uploaded by one of our customers, contact that business first; we will assist them in responding.', 'Account holders can delete their own account at any time from Settings → Profile & security (web) or Profile & settings (mobile app); see Delete your account.'] },
       { id: 'transfers', h: '9. International transfers and contact', p: ['Data may be processed in countries other than your own with appropriate safeguards. Contact us via the Contact page for privacy enquiries.'] },
     ],
   },
@@ -54,6 +54,16 @@ const DOCS: Record<Kind, Doc> = {
       { id: 'enforcement', h: '7. Enforcement', p: ['We may pause campaigns, suspend workspaces, release numbers or report activity to providers and authorities when we reasonably believe this Policy has been violated.'] },
     ],
   },
+  deletion: {
+    title: 'Delete your account',
+    intro: 'You can delete your VoxPilot account yourself, at any time, from the web app or the mobile app. This page explains how, and what is deleted.',
+    sections: [
+      { id: 'how', h: '1. How to delete your account', p: ['Web: sign in, open Settings → Profile & security, choose “Delete my account…”, enter your password and type DELETE.', 'Mobile app: sign in, open More, tap your name at the top (Profile & settings), scroll down and tap “Delete account”, enter your password and type DELETE.', 'If you can no longer sign in, reset your password from the sign-in page first, or send a deletion request through the Contact page from the email address of the account.'] },
+      { id: 'what', h: '2. What is deleted', p: ['Immediately: your account, sign-in details, active sessions, personal notifications and your membership of every workspace. Records you created inside a workspace that other people still use (for example contacts or calls) stay with that workspace but are no longer linked to you.', 'If you are the only member of a workspace, that workspace is closed straight away (calls, campaigns and the website widget stop, and any subscription is cancelled) and it is erased with all its contacts, calls, recordings, transcripts, files and settings 30 days later. Within those 30 days the workspace can be reopened on request if the deletion was a mistake.'] },
+      { id: 'owners', h: '3. Workspaces with other members', p: ['If you are the only owner of a workspace that still has other members, make another member an owner first (Team → change role), or remove the other members. Then delete your account.'] },
+      { id: 'kept', h: '4. What may be kept', p: ['Payment records and security audit logs may be kept for as long as the law requires (for example for tax purposes). Data uploaded by a business that called you belongs to that business; contact them to have it removed.'] },
+    ],
+  },
 };
 
 export default function LegalPage({ kind = 'terms' }: { kind?: Kind }) {
@@ -67,16 +77,18 @@ export default function LegalPage({ kind = 'terms' }: { kind?: Kind }) {
             <FileText size={16} /> Legal
           </div>
           <h1 className="mt-2 font-display text-4xl font-bold text-ink-950">{doc.title}</h1>
-          <p className="mt-2 text-sm text-ink-500">Last updated November 2026</p>
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-            <span>
-              <b>Template — have qualified counsel review before publishing.</b> This document is a starting point for operators of the VoxPilot platform and is not legal advice.
-            </span>
-          </div>
+          <p className="mt-2 text-sm text-ink-500">Last updated {kind === 'deletion' ? 'December' : 'November'} 2026</p>
+          {kind !== 'deletion' && (
+            <div className="mt-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+              <span>
+                <b>Template — have qualified counsel review before publishing.</b> This document is a starting point for operators of the VoxPilot platform and is not legal advice.
+              </span>
+            </div>
+          )}
           <div className="mt-6 flex flex-wrap gap-2">
-            {(['terms', 'privacy', 'aup'] as Kind[]).map((k) => (
-              <Link key={k} to={k === 'aup' ? '/acceptable-use' : `/${k}`} className={cn('rounded-full px-3.5 py-1.5 text-sm font-medium', k === kind ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-600 hover:bg-ink-200')}>
+            {(['terms', 'privacy', 'aup', 'deletion'] as Kind[]).map((k) => (
+              <Link key={k} to={k === 'aup' ? '/acceptable-use' : k === 'deletion' ? '/delete-account' : `/${k}`} className={cn('rounded-full px-3.5 py-1.5 text-sm font-medium', k === kind ? 'bg-brand-600 text-white' : 'bg-ink-100 text-ink-600 hover:bg-ink-200')}>
                 {DOCS[k].title}
               </Link>
             ))}

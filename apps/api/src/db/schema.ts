@@ -84,6 +84,10 @@ export const tenants = pgTable(
     lowCreditThreshold: integer('low_credit_threshold').notNull().default(100),
     onboarding: jsonb('onboarding').$type<Record<string, boolean>>().notNull().default({}),
     kycStatus: text('kyc_status').notNull().default('none'), // none | submitted | in_review | approved | rejected
+    /** Set when the workspace was closed because its last member deleted their account. */
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    /** A closed workspace and all its data are erased by the maintenance job after this time (null = never). */
+    purgeAfter: timestamp('purge_after', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

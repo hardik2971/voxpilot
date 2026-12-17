@@ -24,5 +24,10 @@ npm run db:migrate
 pm2 reload ecosystem.config.cjs --update-env
 pm2 save
 
-sleep 5
-curl -fsS "http://127.0.0.1:${API_PORT}/health/ready" >/dev/null && echo "✔ Updated and healthy" || echo "⚠ Health check failed — see: vpm2 logs voxpilot-api"
+# The API needs a few seconds to start (about 6 s on a small server): retry for up to 30 s.
+healthy=0
+for _ in $(seq 1 30); do
+  if curl -fsS "http://127.0.0.1:${API_PORT}/health/ready" >/dev/null 2>&1; then healthy=1; break; fi
+  sleep 1
+done
+if [ "$healthy" = 1 ]; then echo "✔ Updated and healthy"; else echo "⚠ Health check failed after 30 s — see: vpm2 logs voxpilot-api"; fi

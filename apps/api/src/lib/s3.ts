@@ -84,6 +84,8 @@ function canonicalQuery(q: Record<string, string> = {}): string {
     .join('&');
 }
 
+const decodeXml = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+
 /** AWS Signature Version 4 (header-based). Exposed for tests against the published AWS test vectors. */
 export function signV4(input: SignInput): SignResult {
   const date = amzDate(input.date);
@@ -160,15 +162,23 @@ export class S3Client {
     return { host: base.host, origin: base.origin, canonicalPath };
   }
 
-  private async request(method: string, key: string, body?: Buffer, extraHeaders: Record<string, string> = {}): Promise<Response> {
-    const t = this.target(key);
-    const url = `${t.origin}${t.canonicalPath}`;
+  /** Bucket-level target (no object key), used by ListObjectsV2. */
+  private bucketTarget() {
+    const base = this.baseUrl();
+    const basePath = base.pathname.replace(/\/+$/, '');
+    const canonicalPath = this.pathStyle() ? `${basePath}/${awsUriEncode(this.cfg.bucket)}` : `${basePath}/`;
+    return { host: base.host, origin: base.origin, canonicalPath };
+  }
+
+  private async request(method: string, key: string | null, body?: Buffer, extraHeaders: Record<string, string> = {}, query?: Record<string, string>): Promise<Response> {
+    const t = key === null ? this.bucketTarget() : this.target(key);
+    const url = `${t.origin}${t.canonicalPath}${query ? `?${canonicalQuery(query)}` : ''}`;
     if (this.opts.guard) await this.opts.guard(url);
     const payloadHash = body ? sha256Hex(body) : EMPTY_SHA256;
     const date = new Date();
     const headers: Record<string, string> = { ...extraHeaders, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amzDate(date) };
     if (this.cfg.sessionToken) headers['x-amz-security-token'] = this.cfg.sessionToken;
-    const s = signV4({ method, host: t.host, canonicalPath: t.canonicalPath, headers, payloadHash, accessKeyId: this.cfg.accessKeyId, secretAccessKey: this.cfg.secretAccessKey, region: this.cfg.region || 'us-east-1', service: 's3', date });
+    const s = signV4({ method, host: t.host, canonicalPath: t.canonicalPath, query, headers, payloadHash, accessKeyId: this.cfg.accessKeyId, secretAccessKey: this.cfg.secretAccessKey, region: this.cfg.region || 'us-east-1', service: 's3', date });
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), this.opts.timeoutMs ?? 30_000);
     try {
@@ -225,6 +235,26 @@ export class S3Client {
     const res = await this.request('DELETE', key);
     if (!res.ok && res.status !== 404) await this.fail(res, 'DeleteObject');
     await res.arrayBuffer().catch(() => undefined);
+  }
+
+  /** Every key under `prefix` (ListObjectsV2, paged). Keys are returned without the client's own prefix. */
+  async listKeys(prefix: string): Promise<string[]> {
+    const own = this.fullKey('');
+    const keys: string[] = [];
+    let token: string | undefined;
+    do {
+      const query: Record<string, string> = { 'list-type': '2', prefix: this.fullKey(prefix), 'max-keys': '1000' };
+      if (token) query['continuation-token'] = token;
+      const res = await this.request('GET', null, undefined, {}, query);
+      if (!res.ok) await this.fail(res, 'ListObjectsV2');
+      const xml = await res.text();
+      for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) {
+        const k = decodeXml(m[1]!);
+        if (k.startsWith(own)) keys.push(k.slice(own.length));
+      }
+      token = /<IsTruncated>true<\/IsTruncated>/.test(xml) ? decodeXml(xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1] ?? '') || undefined : undefined;
+    } while (token);
+    return keys;
   }
 
   /** Presigned GET URL (query-string SigV4, UNSIGNED-PAYLOAD). */

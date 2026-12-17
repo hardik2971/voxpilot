@@ -147,8 +147,98 @@ class ProfileScreen extends StatelessWidget {
           icon: const Icon(Icons.logout_rounded),
           label: const Text('Sign out'),
         ),
+        const SizedBox(height: 8),
+        TextButton.icon(
+          onPressed: () => _deleteAccount(context),
+          style: TextButton.styleFrom(foregroundColor: VpColors.red),
+          icon: const Icon(Icons.delete_forever_outlined),
+          label: const Text('Delete account'),
+        ),
       ]),
     );
+  }
+
+  /// Permanently deletes the signed-in account (Google Play requires this inside the app).
+  Future<void> _deleteAccount(BuildContext context) async {
+    final s = context.read<Session>();
+    Map<String, dynamic> plan;
+    try {
+      plan = Map<String, dynamic>.from(await s.api.get('/auth/account/deletion') as Map);
+    } catch (e) {
+      if (context.mounted) context.toast(errorText(e), error: true);
+      return;
+    }
+    if (!context.mounted) return;
+    String names(String key) => ((plan[key] as List?) ?? const []).map((w) => '“${(w as Map)['name']}”').join(', ');
+    final blocked = names('blocked'), close = names('close'), leave = names('leave');
+    final days = plan['retentionDays'] ?? 30;
+    if (plan['allowed'] != true || blocked.isNotEmpty) {
+      await showDialog<void>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: const Text('Can’t delete yet'),
+          content: Text(plan['allowed'] != true
+              ? 'Super Admin accounts are managed on the server and cannot be deleted in the app.'
+              : 'You are the only owner of $blocked. Make another member an owner (Team → member → role) or remove the other members, then try again.'),
+          actions: [TextButton(onPressed: () => Navigator.pop(d), child: const Text('OK'))],
+        ),
+      );
+      return;
+    }
+    final pw = TextEditingController(), confirm = TextEditingController();
+    var busy = false;
+    final deleted = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) {
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('Delete account', style: ctx.text.titleLarge),
+              const SizedBox(height: 10),
+              const Text('Your account, sign-in and sessions are deleted straight away. This cannot be undone.'),
+              if (close.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('You are the only member of $close: it is closed now and erased with all its data after $days days.'),
+              ],
+              if (leave.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text('You leave $leave. The other members keep it.'),
+              ],
+              const SizedBox(height: 14),
+              TextField(controller: pw, obscureText: true, autofillHints: const [AutofillHints.password], decoration: const InputDecoration(labelText: 'Your password')),
+              const SizedBox(height: 12),
+              TextField(controller: confirm, autocorrect: false, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Type DELETE to confirm')),
+              const SizedBox(height: 18),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: VpColors.red),
+                onPressed: confirm.text == 'DELETE' && !busy
+                    ? () async {
+                        setState(() => busy = true);
+                        try {
+                          await s.api.post('/auth/account/delete', {'password': pw.text, 'confirm': confirm.text});
+                          if (ctx.mounted) Navigator.pop(ctx, true);
+                        } on ApiException catch (e) {
+                          if (ctx.mounted) ctx.toast(e.message, error: true);
+                          setState(() => busy = false);
+                        }
+                      }
+                    : null,
+                child: const Text('Delete my account'),
+              ),
+            ]),
+          );
+        },
+      ),
+    );
+    if (deleted == true && context.mounted) {
+      final nav = Navigator.of(context);
+      final messenger = ScaffoldMessenger.of(context);
+      nav.popUntil((r) => r.isFirst);
+      await s.logout();
+      messenger.showSnackBar(const SnackBar(content: Text('Your account was deleted.')));
+    }
   }
 
   Future<void> _editName(BuildContext context) async {

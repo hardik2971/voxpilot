@@ -50,6 +50,13 @@ export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200)
 export const verifyEmailSchema = z.object({ token: z.string().min(20).max(200) });
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: passwordSchema });
 export const updateProfileSchema = z.object({ name: trimmed(120).min(2) });
+/** Deleting your own account: the current password plus typing DELETE. */
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, 'Enter your password').max(128),
+  confirm: z.literal('DELETE', { message: 'Type DELETE to confirm' }),
+});
+/** Days a closed workspace is kept (and can be reopened by the Super Admin) before it is erased. */
+export const CLOSED_WORKSPACE_RETENTION_DAYS = 30;
 
 // ---------- Tenant ----------
 export const complianceSettingsSchema = z.object({

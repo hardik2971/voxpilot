@@ -93,7 +93,7 @@ export function PublicFooter() {
   const cols: { h: MessageKey; l: [MessageKey, string][] }[] = [
     { h: 'public.footer.product', l: [['public.features', '/#features'], ['public.pricing', '/pricing'], ['public.security', '/#security'], ['public.footer.apiDocs', '/api/v1/openapi.json']] },
     { h: 'public.footer.company', l: [['public.contact', '/contact'], ['public.signIn', '/login'], ['public.startTrial', '/register']] },
-    { h: 'public.footer.legal', l: [['public.footer.terms', '/terms'], ['public.footer.privacy', '/privacy'], ['public.footer.aup', '/acceptable-use']] },
+    { h: 'public.footer.legal', l: [['public.footer.terms', '/terms'], ['public.footer.privacy', '/privacy'], ['public.footer.aup', '/acceptable-use'], ['public.footer.deleteAccount', '/delete-account']] },
   ];
   return (
     <footer className="border-t border-white/5 bg-ink-950 text-ink-400">
