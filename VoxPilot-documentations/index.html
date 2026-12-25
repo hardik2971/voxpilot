@@ -96,6 +96,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
 <nav class="toc" id="toc" aria-label="Table of contents">
   <div class="grp">Getting started</div>
   <a href="#overview">Overview</a>
+      <a href="guide/index.html">Complete guide ↗</a>
   <a href="#architecture">Tech stack &amp; architecture</a>
   <a href="#requirements">Technical requirements</a>
   <a href="#costs">Third-party services &amp; costs</a>
@@ -154,10 +155,11 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
     <div class="pills"><span>AI voice agents</span><span>Bulk &amp; inbound calling</span><span>Knowledge base (RAG)</span><span>Lead scoring &amp; CRM</span><span>Credits &amp; subscriptions</span><span>Signed webhooks &amp; API</span><span>Flow builder</span><span>Realtime voice</span><span>Website widget</span><span>WhatsApp</span><span>Google Calendar &amp; Sheets</span></div>
   </div>
   <div class="callout warn" style="font-size:16px;padding:16px 20px;margin-top:20px"><b>Platform scope — please read first.</b> VoxPilot is a <b>web SaaS platform</b> (marketing website, customer workspace app, Super Admin console, REST API and background worker) plus an optional <b>companion mobile app for Android only</b>. The mobile app is built with Flutter and tested on Android; <b>iOS is not included or supported</b>. Customers and admins can use every feature from any modern desktop or mobile browser.</div>
+  <div class="callout info" style="font-size:15px;padding:14px 18px"><b>Complete guide.</b> This page is the quick documentation. The <b>complete step-by-step guide</b> (installation, every feature, Super Admin, providers, API, Android app, FAQs and troubleshooting) is in <a href="guide/index.html"><code>guide/index.html</code></a>: the offline edition of the online VoxPilot documentation, generated from the same pages, so both always match.</div>
   <h3>Package contents</h3>
   <div class="table-wrap"><table>
     <tr><th>Folder in the download</th><th>What it contains</th></tr>
-    <tr><td><code>documentation/</code></td><td>This guide (open <code>index.html</code> in any browser — it works offline), screenshots, two walkthrough videos and <code>THIRD-PARTY-LICENSES.md</code>.</td></tr>
+    <tr><td><code>documentation/</code></td><td>This quick documentation (open <code>index.html</code> in any browser — it works offline), the complete guide in <code>guide/</code>, screenshots, two walkthrough videos and <code>THIRD-PARTY-LICENSES.md</code>.</td></tr>
     <tr><td><code>platform/</code></td><td>The web platform source code: <code>apps/api</code> (Node.js API + worker), <code>apps/web</code> (React web app), <code>packages/shared</code>, deployment kit (<code>infrastructure/</code>), brand kit (<code>brand/</code>), developer guides (<code>docs/</code>), <code>.env.example</code>. <b>All commands in this guide are run inside <code>platform/</code></b> unless a section says otherwise.</td></tr>
     <tr><td><code>mobile_app/</code></td><td>Flutter source code of the Android companion app for workspace users (see <a href="#mobile-app">Mobile app (Android)</a>).</td></tr>
   </table></div>
@@ -424,7 +426,7 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d --build</code><
   <div class="pre"><pre><code>cd mobile_app
 flutter pub get
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000</code></pre></div>
-  <div class="callout info"><b>Windows tip:</b> Flutter and Gradle fail if the folder path contains <code>&amp;</code>. Extract the package to a simple path such as <code>C:\voxpilot</code>, or map a drive letter: <code>subst V: "&lt;path-to-the-package&gt;"</code>.</div>
+  <div class="callout info"><b>Windows tip:</b> Flutter and Gradle fail if the folder path contains <code>&amp;</code>. Keep the package in a simple path such as <code>C:\voxpilot</code>. A drive letter mapped with <code>subst</code> works for <code>flutter run</code>, but release builds from a mapped drive can fail in Gradle with “parent is null”, so build releases from a path without <code>&amp;</code>.</div>
   <h3>4. Change the package name, app name and icon</h3>
   <ol>
     <li><b>Package name</b> (must be unique on Google Play): in <code>android/app/build.gradle.kts</code> change <code>namespace</code> and <code>applicationId</code> from <code>com.example.voxpilot</code> to your own, e.g. <code>com.yourcompany.voxpilot</code>. Then move <code>android/app/src/main/kotlin/com/example/voxpilot/MainActivity.kt</code> to the matching folder and update the <code>package</code> line at the top of that file.</li>
@@ -1009,6 +1011,8 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <ul>
     <li>Plans can be bought with Razorpay (and PayPal): they are <b>prepaid</b> for one month or one year, without automatic renewal. Billing shows <b>Paid until</b> and <b>Renew</b>; renewing early loses no days; owners are reminded 7 days and 1 day before the end; an unrenewed plan moves the workspace to the free plan with a notice.</li>
     <li>The Billing page no longer keeps checking a payment that belongs to another workspace; it says so once.</li>
+    <li>The home page shows the demo login only when <code>DEMO_MODE</code> is on, with the account the server really has.</li>
+    <li>Documentation: the complete guide (93 pages) is now included offline in <code>guide/</code>; corrected the Windows release-build steps and the Android SDK levels (<code>compileSdk</code> and <code>targetSdk</code> 36).</li>
     <li>The unused <code>STRIPE_CURRENCY</code>, <code>PAYPAL_CURRENCY</code> and <code>RAZORPAY_CURRENCY</code> settings were removed from <code>.env.example</code>: the currency comes from each plan and credit pack.</li>
     <li>Mobile App 1.0.5: Billing shows <b>Paid until</b> for prepaid plans.</li>
     <li>The demo flow seed books on a weekday, so the test suite passes on every day of the week. 307 automated tests (6 new prepaid-plan tests).</li>

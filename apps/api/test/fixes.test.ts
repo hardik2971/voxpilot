@@ -90,6 +90,9 @@ describe('POST /calls variables', () => {
       .set(auth())
       .send({ agentId: create.body.id, phone: '+14155550188', variables: { first_name: 'Grace', plan: 'Pro', renewal_date: 'December 1' }, consent: { status: 'granted', source: 'test' } });
     expect(r.status).toBe(201);
+    // The call simulator imitates real outcomes from the call ID (about 28% no answer, busy, voicemail or failed),
+    // so a random call may never reach the greeting. Test calls are always answered: mark it before the simulator runs.
+    await db.update(s.calls).set({ isTest: true }).where(eq(s.calls.id, r.body.id));
     let conversation: Array<{ speaker: string; text: string }> = [];
     const start = Date.now();
     while (Date.now() - start < 90_000) {

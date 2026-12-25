@@ -34,6 +34,7 @@ import { Badge, Button, LogoMark, Waveform } from '../../components/ui';
 import { cn, formatMoney } from '../../lib/format';
 import { DashboardMockup } from './DashboardMockup';
 import { LiveCallCard } from './LiveCallCard';
+import { usePublicConfig } from '../../lib/hooks';
 import { limitLabel, usePublicPlans } from './publicData';
 
 function SectionHeading({ kicker, title, sub, dark, center = true }: { kicker: string; title: ReactNode; sub?: string; dark?: boolean; center?: boolean }) {
@@ -49,6 +50,8 @@ function SectionHeading({ kicker, title, sub, dark, center = true }: { kicker: s
 }
 
 function Hero() {
+  // Shown only when the server runs in DEMO_MODE (off by default), with the demo login it really has.
+  const demoLogin = usePublicConfig().data?.demoAccounts?.find((d) => d.role === 'owner');
   const chips = [
     { icon: PhoneCall, label: 'AI Voice Agents' },
     { icon: Users, label: 'Lead Intelligence' },
@@ -86,12 +89,16 @@ function Hero() {
               </Button>
             </Link>
           </div>
-          <Link to="/login" className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-ink-300 backdrop-blur transition hover:border-brand-400/50 hover:text-white">
-            <Sparkles size={15} className="text-amber-300" />
-            <span className="font-semibold text-white">Try the live demo</span>
-            <span className="font-mono text-xs text-brand-200">demo@voxpilot.test / Demo@1234</span>
-            <ArrowRight size={14} />
-          </Link>
+          {demoLogin && (
+            <Link to="/login" className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-sm text-ink-300 backdrop-blur transition hover:border-brand-400/50 hover:text-white">
+              <Sparkles size={15} className="text-amber-300" />
+              <span className="font-semibold text-white">Try the live demo</span>
+              <span className="font-mono text-xs text-brand-200">
+                {demoLogin.email} / {demoLogin.password}
+              </span>
+              <ArrowRight size={14} />
+            </Link>
+          )}
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {chips.map((c) => (
               <div key={c.label} className="flex items-center gap-2.5 rounded-2xl border border-white/10 bg-white/[0.04] px-3 py-3 backdrop-blur">
