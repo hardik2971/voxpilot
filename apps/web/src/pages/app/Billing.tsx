@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { CalendarClock, Check, Coins, CreditCard, FileText, Gauge, Printer, Receipt, Sparkles, Wallet, Zap } from 'lucide-react';
 import { CREDIT_LEDGER_TYPES } from '@voxpilot/shared';
-import { api, errorMessage, type Paged } from '../../lib/api';
+import { api, ApiError, errorMessage, type Paged } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { cn, fmtDate, fmtDateTime, formatMoney, formatNumber, titleCase } from '../../lib/format';
 import { Badge, Button, Callout, Card, CardHeader, DataTable, EmptyState, ErrorState, KpiCard, Modal, PageHeader, Pagination, PermissionDenied, Progress, Segmented, Select, Skeleton, StatRow, StatusBadge, useConfirm, type Column } from '../../components/ui';
@@ -34,7 +34,7 @@ interface Summary {
   tenantStatus: string;
   trialEndsAt: string | null;
   plan: Plan | null;
-  subscription: { id: string; status: string; interval: string; provider: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean } | null;
+  subscription: { id: string; status: string; interval: string; provider: string; currentPeriodEnd: string | null; cancelAtPeriodEnd: boolean; prepaid?: boolean } | null;
   credits: { available: number; reserved: number; lifetimeConsumed: number };
   consumedThisMonth: number;
   lowCreditThreshold: number;
@@ -108,9 +108,10 @@ export default function BillingPage() {
     enabled: can('billing.view'),
   });
 
-  // Subscriptions need a recurring-capable gateway; one-time credit packs can use any configured gateway.
+  // Recurring gateways (Stripe) renew plans automatically; the others (Razorpay, PayPal) sell plans prepaid:
+  // one payment per month or year, renewed by paying again. Credit packs can use any configured gateway.
   const gateways = summary.data?.paymentProviders ?? [];
-  const planGateways = gateways.filter((g) => g.supportsSubscriptions);
+  const planGateways = gateways;
   const planGateway = planGateways.find((g) => g.name === provider);
   const packGateway = gateways.find((g) => g.name === packProvider);
   useEffect(() => {
@@ -157,8 +158,13 @@ export default function BillingPage() {
           setParams({}, { replace: true });
           return;
         }
-      } catch {
-        /* keep polling */
+      } catch (e) {
+        // The payment belongs to another workspace (or no longer exists): stop instead of polling for nothing.
+        if (e instanceof ApiError && e.status === 404) {
+          toast.error('This payment is not in the workspace you are viewing. Switch to the workspace that paid to see it.', { id: tid });
+          setParams({}, { replace: true });
+          return;
+        }
       }
       if (tries < 15) setTimeout(tick, 2000);
       else {
@@ -172,6 +178,11 @@ export default function BillingPage() {
 
   const checkout = useMutation({
     mutationFn: (planId: string) => api.post<{ checkoutUrl: string }>('/billing/checkout', { planId, interval, provider }),
+    onSuccess: (r) => go(r.checkoutUrl, nav),
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  const renew = useMutation({
+    mutationFn: (v: { planId: string; interval: string; provider: string }) => api.post<{ checkoutUrl: string }>('/billing/checkout', v),
     onSuccess: (r) => go(r.checkoutUrl, nav),
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -262,14 +273,35 @@ export default function BillingPage() {
                 </p>
               )}
               <div className="mt-4 space-y-0.5 border-t border-ink-100 pt-2">
-                {sub?.currentPeriodEnd && <StatRow label={sub.cancelAtPeriodEnd ? 'Ends on' : 'Renews on'} value={fmtDate(sub.currentPeriodEnd)} />}
+                {sub?.currentPeriodEnd && <StatRow label={sub.prepaid ? 'Paid until' : sub.cancelAtPeriodEnd ? 'Ends on' : 'Renews on'} value={fmtDate(sub.currentPeriodEnd)} />}
                 {sub && <StatRow label="Gateway" value={<span className="capitalize">{sub.provider}</span>} />}
                 {s.trialEndsAt && s.tenantStatus === 'trial' && <StatRow label="Trial ends" value={fmtDate(s.trialEndsAt)} />}
               </div>
-              {sub?.cancelAtPeriodEnd && (
-                <Callout tone="amber" icon={CalendarClock}>
-                  Cancellation scheduled. You keep access until {fmtDate(sub.currentPeriodEnd)}, then move to the free plan.
+              {sub?.prepaid ? (
+                <Callout
+                  tone="blue"
+                  icon={CalendarClock}
+                  action={
+                    manage && currentPlanId ? (
+                      <Button
+                        size="sm"
+                        loading={renew.isPending}
+                        disabled={!gateways.some((g) => g.name === sub.provider) && !provider}
+                        onClick={() => renew.mutate({ planId: currentPlanId, interval: sub.interval === 'year' ? 'year' : 'month', provider: gateways.some((g) => g.name === sub.provider) ? sub.provider : provider })}
+                      >
+                        Renew
+                      </Button>
+                    ) : undefined
+                  }
+                >
+                  Paid in advance until {fmtDate(sub.currentPeriodEnd)}; it does not renew automatically. Renew any time to add another {sub.interval === 'year' ? 'year' : 'month'} (no days are lost).
                 </Callout>
+              ) : (
+                sub?.cancelAtPeriodEnd && (
+                  <Callout tone="amber" icon={CalendarClock}>
+                    Cancellation scheduled. You keep access until {fmtDate(sub.currentPeriodEnd)}, then move to the free plan.
+                  </Callout>
+                )
               )}
               {manage && sub && !sub.cancelAtPeriodEnd && sub.provider !== 'none' && (
                 <Button
@@ -381,13 +413,17 @@ export default function BillingPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Segmented size="sm" value={interval} onChange={setInterval} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Annual · save ~17%' }]} />
               {planGateways.length > 0 && (
-                <Select aria-label="Payment gateway for subscriptions" className="!h-8 w-auto text-xs" value={provider} onChange={(e) => setProvider(e.target.value)} options={planGateways.map((p) => ({ value: p.name, label: p.label }))} />
+                <Select aria-label="Payment gateway for subscriptions" className="!h-8 w-auto text-xs" value={provider} onChange={(e) => setProvider(e.target.value)} options={planGateways.map((p) => ({ value: p.name, label: p.supportsSubscriptions ? p.label : `${p.label} (prepaid)` }))} />
               )}
             </div>
           }
         />
         {s && s.paymentProviders.length === 0 && <Callout tone="amber">No payment gateway is configured. Ask the platform administrator to enable Stripe or another provider.</Callout>}
-        {s && s.paymentProviders.length > 0 && planGateways.length === 0 && <Callout tone="amber">None of the configured payment gateways supports recurring subscriptions. Credit packs can still be purchased below.</Callout>}
+        {planGateway && !planGateway.supportsSubscriptions && (
+          <Callout tone="blue" icon={CalendarClock}>
+            With {planGateway.label}, a plan is paid in advance for one {interval === 'year' ? 'year' : 'month'} and does not renew automatically. You get a reminder 7 days and 1 day before it ends, and can renew any time without losing days.
+          </Callout>
+        )}
         {!catalog.data ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
@@ -398,6 +434,8 @@ export default function BillingPage() {
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {catalog.data.plans.map((p) => {
               const current = p.id === currentPlanId;
+              // A prepaid plan can be renewed with a prepaid gateway from its own card.
+              const renewable = !!sub?.prepaid && !!planGateway && !planGateway.supportsSubscriptions;
               const price = interval === 'year' ? p.priceYearly : p.priceMonthly;
               return (
                 <div key={p.id} className={cn('relative flex flex-col rounded-2xl border p-5 transition', p.isFeatured ? 'border-brand-400 bg-gradient-to-b from-brand-50/80 to-white shadow-[var(--shadow-glow)]' : 'border-ink-200 bg-white', current && 'ring-2 ring-brand-500')}>
@@ -423,12 +461,12 @@ export default function BillingPage() {
                     className="mt-5"
                     block
                     variant={p.isFeatured ? 'primary' : 'outline'}
-                    disabled={!manage || current || !provider || (price > 0 && !canCharge(planGateway, p.currency))}
+                    disabled={!manage || (current && !(renewable && price > 0)) || !provider || (price > 0 && !canCharge(planGateway, p.currency))}
                     title={price > 0 && planGateway && !canCharge(planGateway, p.currency) ? `${planGateway.label} cannot charge ${p.currency}` : undefined}
                     loading={checkout.isPending && checkout.variables === p.id}
                     onClick={() => checkout.mutate(p.id)}
                   >
-                    {current ? 'Current plan' : price === 0 ? 'Switch to free' : (s?.plan?.priceMonthly ?? 0) > p.priceMonthly ? 'Downgrade' : 'Upgrade'}
+                    {current ? (renewable && price > 0 ? `Renew (${interval === 'year' ? '1 year' : '1 month'})` : 'Current plan') : price === 0 ? 'Switch to free' : (s?.plan?.priceMonthly ?? 0) > p.priceMonthly ? 'Downgrade' : 'Upgrade'}
                   </Button>
                 </div>
               );

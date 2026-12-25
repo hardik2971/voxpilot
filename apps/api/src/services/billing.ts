@@ -2,14 +2,15 @@ import crypto from 'node:crypto';
 import { and, desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { config } from '../config';
 import { db, type DbOrTx, type Tx } from '../db/client';
-import { creditPackages, paymentEvents, payments, plans, subscriptions, tenants, users } from '../db/schema';
+import { creditPackages, notifications, paymentEvents, payments, plans, subscriptions, tenantMembers, tenants, users } from '../db/schema';
 import { badRequest, notFound } from '../lib/errors';
 import { logger } from '../lib/logger';
 import { addDays } from '../lib/time';
-import { gatewaySupportsCurrency, getPaymentProvider } from '../providers/payments';
+import { gatewaySupportsCurrency, getPaymentProvider, isPrepaidGateway } from '../providers/payments';
 import { signSandboxEvent } from '../providers/payments/adapters';
 import { grantCredits } from './credits';
 import { seatSummary } from './limits';
+import { sendEmail } from './email';
 import { emitEvent } from './events';
 import { notify } from './notifications';
 
@@ -71,10 +72,13 @@ export async function startCheckout(
     const [plan] = await db.select().from(plans).where(and(eq(plans.id, input.planId), eq(plans.isActive, true)));
     if (!plan) throw notFound('Plan');
     await assertPlanFitsSeats(tenantId, plan);
-    if (!provider.supportsSubscriptions) throw badRequest(`${provider.label} does not support subscriptions here; choose another gateway`);
+    // Gateways without recurring billing sell the plan prepaid: one payment = one period, renewed by paying again.
+    const prepaid = !provider.supportsSubscriptions;
     amount = input.interval === 'year' ? plan.priceYearly : plan.priceMonthly;
     currency = plan.currency;
-    description = `VoxPilot ${plan.name} plan (${input.interval === 'year' ? 'annual' : 'monthly'})`;
+    description = prepaid
+      ? `VoxPilot ${plan.name} plan (${input.interval === 'year' ? '1 year' : '1 month'}, prepaid)`
+      : `VoxPilot ${plan.name} plan (${input.interval === 'year' ? 'annual' : 'monthly'})`;
     planId = plan.id;
     interval = input.interval;
     if (amount === 0) {
@@ -110,21 +114,53 @@ export async function startCheckout(
   return { checkoutUrl, paymentId: payment!.id };
 }
 
+const periodDays = (interval: string | null | undefined) => (interval === 'year' ? 365 : 30);
+
+/**
+ * A prepaid plan payment (gateway without recurring billing). Paying again for the plan the workspace already
+ * has on a prepaid subscription extends it from its current end (renewing early loses no days); a different
+ * plan starts a new prepaid period now.
+ */
+async function applyPrepaidPlan(t: Tx, tenantId: string, planId: string, provider: string, interval: 'month' | 'year', paymentId: string) {
+  const [current] = await t
+    .select()
+    .from(subscriptions)
+    .where(and(eq(subscriptions.tenantId, tenantId), inArray(subscriptions.status, ['active', 'trialing', 'past_due'])))
+    .orderBy(desc(subscriptions.createdAt))
+    .limit(1);
+  if (!current || current.planId !== planId || !isPrepaidGateway(current.provider)) return false;
+  const [plan] = await t.select().from(plans).where(eq(plans.id, planId));
+  const now = new Date();
+  const from = current.currentPeriodEnd && current.currentPeriodEnd > now ? current.currentPeriodEnd : now;
+  const end = addDays(from, periodDays(interval));
+  await t.update(subscriptions).set({ status: 'active', provider, interval, currentPeriodEnd: end, cancelAtPeriodEnd: true, updatedAt: now }).where(eq(subscriptions.id, current.id));
+  await t.update(tenants).set({ planId, status: 'active', updatedAt: now }).where(eq(tenants.id, tenantId));
+  if (plan && plan.includedCredits > 0) {
+    await grantCredits(tenantId, plan.includedCredits, { type: 'grant', description: `${plan.name} plan renewal credits`, idempotencyKey: `plan-credits:${paymentId}`, referenceType: 'plan', referenceId: planId }, t);
+  }
+  await emitEvent(tenantId, 'subscription.updated', { planId, planName: plan?.name, status: 'active', interval, renewed: true, paidUntil: end.toISOString() }, { tx: t });
+  await notify({ tenantId, type: 'subscription', level: 'success', title: `${plan?.name ?? 'Plan'} renewed`, body: `Your plan is paid until ${end.toUTCString().slice(0, 16)} and its credits were added.`, link: '/app/billing' }, t);
+  return true;
+}
+
 async function activateSubscription(tx: Tx | null, tenantId: string, planId: string, provider: string, providerRef: string | null, interval: 'month' | 'year', paymentId?: string) {
+  const prepaid = isPrepaidGateway(provider);
   const run = async (t: Tx) => {
+    if (prepaid && paymentId && (await applyPrepaidPlan(t, tenantId, planId, provider, interval, paymentId))) return;
     const [plan] = await t.select().from(plans).where(eq(plans.id, planId));
     await t
       .update(subscriptions)
       .set({ status: 'canceled', canceledAt: new Date(), updatedAt: new Date() })
       .where(and(eq(subscriptions.tenantId, tenantId), inArray(subscriptions.status, ['active', 'trialing', 'past_due'])));
     const now = new Date();
-    await t.insert(subscriptions).values({ tenantId, planId, provider, providerRef, status: 'active', interval, currentPeriodStart: now, currentPeriodEnd: addDays(now, interval === 'year' ? 365 : 30) });
+    // Prepaid plans end at the period end unless the workspace pays again (cancelAtPeriodEnd marks that).
+    await t.insert(subscriptions).values({ tenantId, planId, provider, providerRef: prepaid ? null : providerRef, status: 'active', interval, currentPeriodStart: now, currentPeriodEnd: addDays(now, periodDays(interval)), cancelAtPeriodEnd: prepaid });
     await t.update(tenants).set({ planId, status: 'active', updatedAt: now }).where(eq(tenants.id, tenantId));
     if (plan && plan.includedCredits > 0) {
       await grantCredits(tenantId, plan.includedCredits, { type: 'grant', description: `${plan.name} plan included credits`, idempotencyKey: `plan-credits:${paymentId ?? `${tenantId}:${planId}:${now.toISOString().slice(0, 10)}`}`, referenceType: 'plan', referenceId: planId }, t);
     }
     await emitEvent(tenantId, 'subscription.updated', { planId, planName: plan?.name, status: 'active', interval }, { tx: t });
-    await notify({ tenantId, type: 'subscription', level: 'success', title: `You're on the ${plan?.name ?? 'new'} plan`, body: 'Your subscription is active and plan credits were added.', link: '/app/billing' }, t);
+    await notify({ tenantId, type: 'subscription', level: 'success', title: `You're on the ${plan?.name ?? 'new'} plan`, body: prepaid ? `Paid until ${addDays(now, periodDays(interval)).toUTCString().slice(0, 16)}. Plan credits were added. Renew from Billing before then to keep the plan.` : 'Your subscription is active and plan credits were added.', link: '/app/billing' }, t);
     // Members may have joined between checkout and payment.
     await warnIfOverSeats(tenantId, t);
   };
@@ -280,17 +316,73 @@ export async function cancelSubscription(tenantId: string) {
   return sub;
 }
 
-/** Sandbox/none subscriptions renew or end locally (real gateways drive this via webhooks). */
+/** Owners' e-mail addresses (for billing reminders). */
+async function ownerEmails(tenantId: string) {
+  const rows = await db
+    .select({ email: users.email })
+    .from(tenantMembers)
+    .innerJoin(users, eq(users.id, tenantMembers.userId))
+    .where(and(eq(tenantMembers.tenantId, tenantId), eq(tenantMembers.role, 'owner'), eq(tenantMembers.status, 'active')));
+  return rows.map((r) => r.email);
+}
+
+/**
+ * Prepaid plans: remind owners 7 days and 1 day before the paid period ends (in-app + e-mail, once each per
+ * period), so they can renew before the workspace drops to the free plan.
+ */
+export async function remindPrepaidRenewals(now = new Date()) {
+  const soon = await db
+    .select({ sub: subscriptions, planName: plans.name })
+    .from(subscriptions)
+    .innerJoin(plans, eq(plans.id, subscriptions.planId))
+    .where(and(inArray(subscriptions.provider, ['razorpay', 'paypal']), eq(subscriptions.status, 'active'), sql`${subscriptions.currentPeriodEnd} > ${now}`, sql`${subscriptions.currentPeriodEnd} <= ${addDays(now, 7)}`));
+  for (const { sub, planName } of soon) {
+    const end = sub.currentPeriodEnd!;
+    const hoursLeft = (end.getTime() - now.getTime()) / 3_600_000;
+    const stage = hoursLeft <= 24 ? '1d' : '7d';
+    const dedupeKey = `prepaid-renewal-${stage}:${sub.id}:${end.toISOString().slice(0, 10)}`;
+    const [seen] = await db.select({ id: notifications.id }).from(notifications).where(and(eq(notifications.tenantId, sub.tenantId), eq(notifications.dedupeKey, dedupeKey))).limit(1);
+    if (seen) continue;
+    const when = end.toUTCString().slice(0, 16);
+    const title = stage === '1d' ? `Your ${planName} plan ends tomorrow` : `Your ${planName} plan ends on ${when}`;
+    const body = `It was paid in advance and does not renew automatically. Renew from Billing to keep your plan; otherwise the workspace moves to the free plan on ${when}.`;
+    await notify({ tenantId: sub.tenantId, type: 'subscription', level: 'warning', title, body, link: '/app/billing', dedupeKey });
+    for (const to of await ownerEmails(sub.tenantId)) {
+      await sendEmail(to, title, title, `<p>${body}</p>`, { label: 'Renew plan', url: `${config.APP_URL}/app/billing` }).catch((err) => logger.warn({ err: (err as Error).message }, 'prepaid reminder e-mail failed'));
+    }
+  }
+}
+
+/**
+ * Subscriptions the platform renews or ends itself (real recurring gateways drive this via webhooks):
+ *  - sandbox / none: renew locally unless cancelled;
+ *  - prepaid (Razorpay, PayPal): end at the paid-until date unless paid again, and remind beforehand.
+ */
 export async function processLocalRenewals() {
+  await remindPrepaidRenewals().catch((err) => logger.warn({ err: (err as Error).message }, 'prepaid reminders failed'));
   const due = await db
     .select()
     .from(subscriptions)
-    .where(and(inArray(subscriptions.provider, ['sandbox', 'none']), inArray(subscriptions.status, ['active', 'trialing']), sql`${subscriptions.currentPeriodEnd} < now()`));
+    .where(and(inArray(subscriptions.provider, ['sandbox', 'none', 'razorpay', 'paypal']), inArray(subscriptions.status, ['active', 'trialing']), sql`${subscriptions.currentPeriodEnd} < now()`));
   for (const sub of due) {
-    if (sub.cancelAtPeriodEnd) {
+    if (sub.cancelAtPeriodEnd || isPrepaidGateway(sub.provider)) {
       await db.transaction(async (tx) => {
         await tx.update(subscriptions).set({ status: 'canceled', canceledAt: new Date() }).where(eq(subscriptions.id, sub.id));
         await downgradeToFree(tx, sub.tenantId);
+        const [plan] = await tx.select({ name: plans.name }).from(plans).where(eq(plans.id, sub.planId));
+        await emitEvent(sub.tenantId, 'subscription.updated', { status: 'canceled', planId: sub.planId, expired: true }, { tx });
+        await notify(
+          {
+            tenantId: sub.tenantId,
+            type: 'subscription',
+            level: 'warning',
+            title: `Your ${plan?.name ?? ''} plan has ended`.replace('  ', ' '),
+            body: isPrepaidGateway(sub.provider) ? 'The paid period is over, so the workspace moved to the free plan. Buy the plan again from Billing to get its limits and credits back.' : 'Your workspace moved to the free plan.',
+            link: '/app/billing',
+            dedupeKey: `plan-ended:${sub.id}`,
+          },
+          tx,
+        );
       });
       continue;
     }

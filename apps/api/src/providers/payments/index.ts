@@ -30,6 +30,15 @@ export async function getPaymentProvider(name: string): Promise<PaymentProvider 
   }
 }
 
+/**
+ * Gateways without recurring billing here (their adapters have supportsSubscriptions = false). Plans bought
+ * through them are prepaid: one payment covers one month or one year, with no automatic renewal.
+ */
+const PREPAID_GATEWAYS = new Set(['paypal', 'razorpay']);
+export function isPrepaidGateway(name: string): boolean {
+  return PREPAID_GATEWAYS.has(name);
+}
+
 export function gatewayCurrencies(name: string): string[] | '*' {
   return CURRENCIES[name] ?? [];
 }

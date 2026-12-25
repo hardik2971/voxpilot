@@ -6,7 +6,7 @@ import { creditLedger, creditPackages, payments, plans, providerUsage, subscript
 import { notFound } from '../lib/errors';
 import { requirePermission, requireTenant, tid } from '../middleware/auth';
 import { paged, pagination, parse } from '../middleware/http';
-import { availablePaymentProviders } from '../providers/payments';
+import { availablePaymentProviders, isPrepaidGateway } from '../providers/payments';
 import { audit } from '../services/audit';
 import { cancelSubscription, completeSandboxPayment, startCheckout } from '../services/billing';
 import { getBalance } from '../services/credits';
@@ -33,7 +33,8 @@ billingRouter.get('/billing/summary', requirePermission('billing.view'), async (
     tenantStatus: t?.status,
     trialEndsAt: t?.trialEndsAt,
     plan,
-    subscription: sub ?? null,
+    // Prepaid = paid in advance through a gateway without recurring billing; it ends unless paid again.
+    subscription: sub ? { ...sub, prepaid: isPrepaidGateway(sub.provider) } : null,
     credits: await getBalance(tenantId),
     consumedThisMonth: consumed?.n ?? 0,
     lowCreditThreshold: t?.lowCreditThreshold,

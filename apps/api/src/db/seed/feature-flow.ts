@@ -69,6 +69,15 @@ function surveyAnswer(field: { type: string; options?: string[]; label: string }
   }
 }
 
+/**
+ * Scripted bookings must land inside the demo agent's Mon–Fri booking hours whatever day the seed runs:
+ * say "tomorrow" only when tomorrow is a weekday, otherwise "Monday".
+ */
+function bookableDay(time: string) {
+  const dow = new Date(Date.now() + 86_400_000).getDay();
+  return dow === 0 || dow === 6 ? `Monday at ${time}` : `tomorrow at ${time}`;
+}
+
 export async function seedFlowDemo(ctx: FeatureSeedCtx, forms: { formIds: Record<string, string> }): Promise<void> {
   const [tenant] = await db.select({ name: s.tenants.name }).from(s.tenants).where(eq(s.tenants.id, ctx.tenantId));
   const companyName = tenant?.name ?? 'Brightline Solar';
@@ -132,7 +141,7 @@ export async function seedFlowDemo(ctx: FeatureSeedCtx, forms: { formIds: Record
   const survey = surveyId ? await getFormForAgent(ctx.tenantId, surveyId).catch(() => null) : null;
   const surveyAnswers = (i: number) => (survey?.fields ?? []).map((f, j) => surveyAnswer(f, i + j));
   const scenarios: { answers: (i: number) => string[]; abandon?: boolean; days: number; hour: number }[] = [
-    { answers: (i) => ['Yes, we own it', '240', ...surveyAnswers(i), 'tomorrow at 10am'], days: 18, hour: 10 },
+    { answers: (i) => ['Yes, we own it', '240', ...surveyAnswers(i), bookableDay('10am')], days: 18, hour: 10 },
     { answers: () => ['No, we rent'], days: 17, hour: 11 },
     { answers: () => ['yes', 'about ninety dollars'], days: 15, hour: 14 },
     { answers: () => ['Can I talk to a real person please?'], days: 13, hour: 9 },
@@ -143,7 +152,7 @@ export async function seedFlowDemo(ctx: FeatureSeedCtx, forms: { formIds: Record
     { answers: (i) => ['yes', '180', ...surveyAnswers(i), 'next week'], days: 5, hour: 11 },
     { answers: (i) => ['Yes I do', '150', ...surveyAnswers(i), 'hmm, not sure', 'Monday morning'], days: 4, hour: 12 },
     { answers: () => ['I want to speak to a human'], days: 2, hour: 17 },
-    { answers: (i) => ['yes', 'two hundred', ...surveyAnswers(i), 'tomorrow at 3pm'], days: 1, hour: 9 },
+    { answers: (i) => ['yes', 'two hundred', ...surveyAnswers(i), bookableDay('3pm')], days: 1, hour: 9 },
   ];
   const novaFlowCfg = novaCfg.flow!;
   for (const [i, sc] of scenarios.entries()) {

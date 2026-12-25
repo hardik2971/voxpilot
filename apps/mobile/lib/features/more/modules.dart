@@ -276,7 +276,7 @@ class BillingScreen extends StatelessWidget {
                 Row(children: [
                   _w('This month', fmtInt(asNum(s['consumedThisMonth']) ?? 0)),
                   _w('Lifetime', fmtInt(asNum(credits['lifetimeConsumed']) ?? 0)),
-                  _w(sub == null ? 'Status' : 'Renews', sub == null ? humanize(s['tenantStatus'] as String?) : fmtDate(sub['currentPeriodEnd'])),
+                  _w(sub == null ? 'Status' : (sub['prepaid'] == true ? 'Paid until' : sub['cancelAtPeriodEnd'] == true ? 'Ends' : 'Renews'), sub == null ? humanize(s['tenantStatus'] as String?) : fmtDate(sub['currentPeriodEnd'])),
                 ]),
               ]),
             ),
