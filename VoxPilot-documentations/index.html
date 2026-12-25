@@ -89,7 +89,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
   <a href="#overview"><img src="assets/brand/logo-horizontal-light.svg" alt="VoxPilot — AI Voice &amp; Lead Intelligence" /></a>
-  <span class="ver">Documentation · v1.4.2 · Mobile App 1.0.4</span>
+  <span class="ver">Documentation · v1.4.3 · Mobile App 1.0.5</span>
 </header>
 
 <div class="layout">
@@ -169,7 +169,7 @@ footer{padding:30px 16px;text-align:center;color:var(--muted);font-size:13px;bor
     <div class="card"><h4>Android app (Flutter)</h4><p>Companion app for workspace users in <code>mobile_app/</code>: dashboard, calls, leads, campaigns, agents, contacts, WhatsApp and more. Android only.</p></div>
     <div class="card"><h4>Brand kit</h4><p>Logo set (SVG/PNG), app icon, favicon and social card in <code>brand/</code>.</p></div>
     <div class="card"><h4>Deployment kit</h4><p>Ubuntu script, PM2 config, Nginx config, Dockerfile and docker-compose.</p></div>
-    <div class="card"><h4>Tests &amp; docs</h4><p>301 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
+    <div class="card"><h4>Tests &amp; docs</h4><p>307 automated unit/integration tests, browser smoke test of 74 pages and endpoints, API/Webhooks/Security/Runbook guides.</p></div>
   </div>
   <figure><img src="assets/screens/public-landing.png" alt="VoxPilot marketing landing page" loading="lazy" /><figcaption>Public landing page (included, fully responsive).</figcaption></figure>
 </section>
@@ -387,9 +387,9 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d --build</code><
   <h3>Payment gateways</h3>
   <div class="table-wrap"><table>
     <tr><th>Gateway</th><th>Webhook URL</th><th>Notes</th></tr>
-    <tr><td>Stripe</td><td><code>/api/v1/webhooks/payments/stripe</code></td><td>Events: <code>checkout.session.completed</code>, <code>invoice.payment_succeeded</code>, <code>invoice.payment_failed</code>, <code>customer.subscription.updated</code>, <code>customer.subscription.deleted</code>, <code>charge.refunded</code>, <code>charge.dispute.created</code>. Set <code>STRIPE_WEBHOOK_SECRET</code>. Supports subscriptions.</td></tr>
-    <tr><td>Razorpay</td><td><code>/api/v1/webhooks/payments/razorpay</code></td><td>Payment links; <code>payment_link.paid</code>, <code>payment.failed</code>, <code>refund.processed</code>; <code>RAZORPAY_WEBHOOK_SECRET</code>.</td></tr>
-    <tr><td>PayPal</td><td><code>/api/v1/webhooks/payments/paypal</code></td><td>Orders API; verified via PayPal's verify-signature API (<code>PAYPAL_WEBHOOK_ID</code>).</td></tr>
+    <tr><td>Stripe</td><td><code>/api/v1/webhooks/payments/stripe</code></td><td>Events: <code>checkout.session.completed</code>, <code>invoice.payment_succeeded</code>, <code>invoice.payment_failed</code>, <code>customer.subscription.updated</code>, <code>customer.subscription.deleted</code>, <code>charge.refunded</code>, <code>charge.dispute.created</code>. Set <code>STRIPE_WEBHOOK_SECRET</code>. Renews plans automatically (subscriptions).</td></tr>
+    <tr><td>Razorpay</td><td><code>/api/v1/webhooks/payments/razorpay</code></td><td>Payment links; <code>payment_link.paid</code>, <code>payment.failed</code>, <code>refund.processed</code>; <code>RAZORPAY_WEBHOOK_SECRET</code> (a long random value you choose, e.g. <code>openssl rand -hex 32</code>, entered in Razorpay and in <code>.env</code>). Plans are sold <b>prepaid</b> (see <a href="#billing">Billing</a>). Charges INR or USD; USD needs international payments enabled in Razorpay.</td></tr>
+    <tr><td>PayPal</td><td><code>/api/v1/webhooks/payments/paypal</code></td><td>Orders API; verified via PayPal's verify-signature API (<code>PAYPAL_WEBHOOK_ID</code>). Plans are sold <b>prepaid</b>.</td></tr>
     <tr><td>Sandbox</td><td>internal</td><td>Test checkout page with <i>Pay (test)</i> / <i>Simulate failure</i>; posts a server-signed webhook through the same path.</td></tr>
   </table></div>
   <div class="callout info">Payments are confirmed <b>only</b> by verified webhooks — never by the browser redirect. Event IDs are stored, so retries never grant credits twice. Gateways are offered only when configured and when they support the plan's currency.</div>
@@ -410,7 +410,7 @@ docker compose -f infrastructure/docker/docker-compose.yml up -d --build</code><
     <li><b>Campaigns</b>: progress, live calls and results; start, pause, resume, cancel; create a new campaign.</li>
     <li><b>More</b>: AI agents (detail, publish, test chat), voice library, forms, contacts, WhatsApp inbox, analytics, knowledge base, website widgets, phone numbers, billing, team (with seat usage and invitations), business verification (KYC), notifications, profile (edit name, change password, sign out everywhere, <b>delete account</b>), light/dark theme and workspace switcher.</li>
   </ul>
-  <p>This guide describes <b>Mobile App 1.0.4</b> (<code>version: 1.0.4+5</code> in <code>pubspec.yaml</code>). The app reads its version from the build, so the <b>More</b> tab footer and <b>Profile → Version</b> always show the version you built; there is no version text to edit in the code.</p>
+  <p>This guide describes <b>Mobile App 1.0.5</b> (<code>version: 1.0.5+6</code> in <code>pubspec.yaml</code>). The app reads its version from the build, so the <b>More</b> tab footer and <b>Profile → Version</b> always show the version you built; there is no version text to edit in the code.</p>
   <h3>1. Install the tools</h3>
   <ol>
     <li>Install <b>Flutter 3.41 or newer</b> (stable) from <a href="https://docs.flutter.dev/get-started/install">docs.flutter.dev</a> and run <code>flutter doctor</code> until the Android section is green.</li>
@@ -439,7 +439,7 @@ dart run flutter_native_splash:create</code></pre></div></li>
     <li>Create an upload key (keep it and its passwords safe — you need it for every update):
       <div class="pre"><pre><code>keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload</code></pre></div></li>
     <li>Copy <code>android/key.properties.example</code> to <code>android/key.properties</code> and fill in the path and passwords. <code>key.properties</code> and <code>*.jks</code> must never be shared or committed. Without this file, release builds are signed with the debug key, which Google Play rejects.</li>
-    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release, e.g. <code>1.0.4+5</code> → <code>1.0.5+6</code> (the number after <code>+</code> must always increase; the app shows the new version automatically), then build:
+    <li>Raise <code>version:</code> in <code>pubspec.yaml</code> for every release, e.g. <code>1.0.5+6</code> → <code>1.0.6+7</code> (the number after <code>+</code> must always increase; the app shows the new version automatically), then build:
       <div class="pre"><pre><code>flutter build appbundle --release --dart-define=API_BASE_URL=https://app.yourdomain.com
 # output: build/app/outputs/bundle/release/app-release.aab</code></pre></div></li>
     <li>Upload the <code>.aab</code> in Google Play Console. The app declares only the <code>INTERNET</code> permission; photos and files (business verification documents, knowledge uploads) are chosen through Android's system camera, photo and file pickers only when the user attaches one. For the Data safety form declare the account data your platform stores (name, e-mail, phone numbers of contacts, messages) and the photos/files users upload as collected for app functionality and encrypted in transit. Give Google's reviewers a demo login on your server (App content → App access). For <b>Data safety → Data deletion</b>, answer that users can delete their account in the app (<b>Profile &amp; settings → Delete account</b>) and give your site's <code>https://app.yourdomain.com/delete-account</code> page as the deletion web link (see <a href="#account-deletion">Deleting an account</a>).</li>
@@ -629,7 +629,9 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
   <ul>
     <li><b>Plans</b> (monthly/annual) include credits and limits (agents, campaigns, contacts, concurrent calls, numbers, team members, knowledge storage). Default plans: Starter (free trial), Growth, Scale, Enterprise. Every limit is enforced by the API, not just shown in the browser.</li>
     <li><b>Changing plan:</b> a plan only becomes active after the payment gateway confirms the payment (verified webhook). A workspace cannot switch itself to a plan with fewer team seats than it has active members; it is asked to remove or deactivate members first. When the platform moves a workspace to a smaller plan (subscription cancelled or not renewed, or a Super Admin change), nobody loses access: the workspace gets a notification that it is over its seat limit and cannot add members until it is back within the plan (see <a href="#team">Team</a>).</li>
+    <li><b>Automatic or prepaid renewal.</b> With Stripe a plan renews automatically each month or year. With Razorpay or PayPal (no recurring billing) a plan is <b>prepaid</b>: one payment covers one month or one year and it does not renew on its own. Billing shows <b>Paid until</b> and a <b>Renew</b> button; renewing early adds the new period after the current end, so no days are lost. Owners get a reminder in the app and by e-mail 7 days and 1 day before the end; if the plan is not renewed, the workspace moves to the free plan and is told so.</li>
     <li><b>Credit packs</b> add one-time credits, with optional bonus credits that expire after 90 days.</li>
+    <li><b>Currency</b> is set on each plan and credit pack (Super Admin → Plans / Packages). A gateway is offered only for currencies it can charge, e.g. Razorpay for INR packs.</li>
     <li><b>1 credit ≈ 1 started billable minute</b> (configurable). A call reserves its estimated credits before dialing; after the call the reservation is released and actual usage is consumed. Unused reservations are always released.</li>
     <li>The <b>credit ledger</b> is append-only (grant, purchase, reserve, consume, release, refund, expire, adjustment) with idempotency keys. Refunds and chargebacks reverse granted credits.</li>
     <li>Provider costs (Twilio, ElevenLabs, OpenAI) are shown separately — they are billed by the providers, not by platform credits.</li>
@@ -941,7 +943,7 @@ curl -X POST https://YOUR_DOMAIN/api/v1/calls/CALL_ID/hangup -H "Authorization: 
 <!-- ============================================================ TESTING -->
 <section id="testing">
   <h2>Testing</h2>
-  <div class="pre"><pre><code>npm test                         # 301 unit + integration tests (in-memory Postgres, no setup needed)
+  <div class="pre"><pre><code>npm test                         # 307 unit + integration tests (in-memory Postgres, no setup needed)
 node scripts/e2e-smoke.mjs       # browser smoke test of 74 pages and endpoints (requires npm run dev + Chrome/Edge)
 node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <p>The integration suite covers authentication and refresh-token theft detection, cross-tenant access, RBAC and API-key scopes, credit reservation/settlement idempotency, forged and replayed payment webhooks, duplicate call callbacks, the compliance launch gate and a full campaign → call → settlement run, pause behaviour, signed recording URLs, tenant-scoped knowledge retrieval, SSRF, CSV import validation and formula-safe exports — plus flow execution and validation, realtime media-stream tokens and bridges, Plivo / OpenAI SIP signatures, SIP trunk isolation, widget origin allowlists and sessions, keyword extraction and PDF exports, forms routing, Google OAuth and two-way sync, WhatsApp 24-hour window and webhook signatures, plugins, moderation, SEO and i18n, API-key IP allowlists, rate limits, call trigger/hang-up and KYC review.</p>
@@ -996,13 +998,21 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 <!-- ============================================================ AI DISCLOSURE -->
 <section id="ai-disclosure">
   <h2>Use of AI tools</h2>
-  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 301 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
+  <p><b>How this product was made:</b> AI coding assistants were used to help write and refactor parts of the source code and this documentation. The author reviewed, tested and integrated all of it; the platform ships with 307 automated tests and a browser smoke test. No AI-generated images, audio or other media are sold as part of the download.</p>
   <p><b>What the product does with AI:</b> VoxPilot is an AI voice-agent platform. Its AI features call the providers you connect with <b>your own API keys</b> (OpenAI for reasoning, summaries, embeddings and realtime voice; ElevenLabs for voices). Without keys it uses a built-in offline engine and local embeddings, so it runs without any paid AI service. Calls to these providers are billed to you by the provider (see <a href="#costs">Third-party services &amp; additional costs</a>).</p>
 </section>
 
 <!-- ============================================================ CHANGELOG -->
 <section id="changelog">
   <h2>Changelog</h2>
+  <h4>v1.4.3 — prepaid plans with Razorpay and Mobile App 1.0.5 (25 December 2026)</h4>
+  <ul>
+    <li>Plans can be bought with Razorpay (and PayPal): they are <b>prepaid</b> for one month or one year, without automatic renewal. Billing shows <b>Paid until</b> and <b>Renew</b>; renewing early loses no days; owners are reminded 7 days and 1 day before the end; an unrenewed plan moves the workspace to the free plan with a notice.</li>
+    <li>The Billing page no longer keeps checking a payment that belongs to another workspace; it says so once.</li>
+    <li>The unused <code>STRIPE_CURRENCY</code>, <code>PAYPAL_CURRENCY</code> and <code>RAZORPAY_CURRENCY</code> settings were removed from <code>.env.example</code>: the currency comes from each plan and credit pack.</li>
+    <li>Mobile App 1.0.5: Billing shows <b>Paid until</b> for prepaid plans.</li>
+    <li>The demo flow seed books on a weekday, so the test suite passes on every day of the week. 307 automated tests (6 new prepaid-plan tests).</li>
+  </ul>
   <h4>v1.4.2 — delete account and Mobile App 1.0.4 (17 December 2026)</h4>
   <ul>
     <li>Users can delete their own account: Settings → Profile &amp; security on the web, Profile &amp; settings → Delete account in the app. Password and the word DELETE are required, and a preview shows what happens to each workspace (see <a href="#account-deletion">Deleting an account</a>).</li>
@@ -1078,7 +1088,7 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
 </section>
 </main>
 </div>
-<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.2 · Mobile App 1.0.4</footer>
+<footer>© VoxPilot · AI Voice &amp; Lead Intelligence · Documentation v1.4.3 · Mobile App 1.0.5</footer>
 <div id="lightbox" role="dialog" aria-label="Screenshot preview"><img alt="" /></div>
 <script>
 (function(){
