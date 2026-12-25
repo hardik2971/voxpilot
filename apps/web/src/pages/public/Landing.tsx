@@ -418,6 +418,8 @@ function Faq() {
 }
 
 function FinalCta() {
+  // The demo wording only applies when the server runs in DEMO_MODE (off by default).
+  const demo = !!usePublicConfig().data?.demoAccounts?.length;
   return (
     <section className="bg-white px-4 pb-24 sm:px-6">
       <div className="vp-hero-bg relative mx-auto max-w-7xl overflow-hidden rounded-[32px] px-6 py-16 text-center sm:px-12">
@@ -427,7 +429,7 @@ function FinalCta() {
             <Waveform bars={7} />
           </div>
           <h2 className="font-display text-3xl font-bold text-white sm:text-5xl">Put your first AI agent on the phone today</h2>
-          <p className="mx-auto mt-4 max-w-xl text-ink-300">Free trial credits, no card required. Explore the full demo workspace in seconds.</p>
+          <p className="mx-auto mt-4 max-w-xl text-ink-300">Free trial credits, no card required.{demo && ' Explore the full demo workspace in seconds.'}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/register">
               <Button size="lg" iconRight={ArrowRight}>
@@ -436,7 +438,7 @@ function FinalCta() {
             </Link>
             <Link to="/login">
               <Button size="lg" variant="white">
-                Open live demo
+                {demo ? 'Open live demo' : 'Sign in'}
               </Button>
             </Link>
           </div>

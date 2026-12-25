@@ -1011,8 +1011,8 @@ node scripts/e2e-smoke.mjs --mobile --out ./e2e-output</code></pre></div>
   <ul>
     <li>Plans can be bought with Razorpay (and PayPal): they are <b>prepaid</b> for one month or one year, without automatic renewal. Billing shows <b>Paid until</b> and <b>Renew</b>; renewing early loses no days; owners are reminded 7 days and 1 day before the end; an unrenewed plan moves the workspace to the free plan with a notice.</li>
     <li>The Billing page no longer keeps checking a payment that belongs to another workspace; it says so once.</li>
-    <li>The home page shows the demo login only when <code>DEMO_MODE</code> is on, with the account the server really has.</li>
-    <li>Documentation: the complete guide (93 pages) is now included offline in <code>guide/</code>; corrected the Windows release-build steps and the Android SDK levels (<code>compileSdk</code> and <code>targetSdk</code> 36).</li>
+    <li>The home page shows the demo login and the <i>Open live demo</i> button only when <code>DEMO_MODE</code> is on, with the account the server really has; otherwise the button says <b>Sign in</b>.</li>
+    <li>Documentation: the complete guide (93 pages) is now included offline in <code>guide/</code>; corrected the Windows release-build steps, the Android SDK levels (<code>compileSdk</code> and <code>targetSdk</code> 36), the demo-login default (off, also locally) and the Node.js minimum (22).</li>
     <li>The unused <code>STRIPE_CURRENCY</code>, <code>PAYPAL_CURRENCY</code> and <code>RAZORPAY_CURRENCY</code> settings were removed from <code>.env.example</code>: the currency comes from each plan and credit pack.</li>
     <li>Mobile App 1.0.5: Billing shows <b>Paid until</b> for prepaid plans.</li>
     <li>The demo flow seed books on a weekday, so the test suite passes on every day of the week. 307 automated tests (6 new prepaid-plan tests).</li>
